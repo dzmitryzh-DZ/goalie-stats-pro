@@ -31,6 +31,23 @@ pnpm run build
 pnpm run preview
 ```
 
+## 🌐 Деплой на GitHub Pages
+
+Сайт: https://dzmitryzh-DZ.github.io/goalie-stats-pro/
+
+- `base` в `vite.config.ts` задаёт подпапку `/goalie-stats-pro/` для production-сборки;
+  в `npm run dev` приложение по-прежнему на корне `http://localhost:5173`.
+- `scripts/postbuild.mjs` после сборки создаёт `dist/404.html` (SPA-фолбэк для прямых
+  ссылок `/period`, `/dashboard`, `/seasons`) и `dist/.nojekyll`.
+- Ветка `gh-pages` содержит только содержимое `dist` (сборка, без исходников).
+
+```bash
+npm run deploy   # build + force-push dist в ветку gh-pages
+```
+
+Публикация занимает ~1 минуту после пуша. Для пуша нужен доступ к репозиторию
+(credential helper, SSH-ключ или токен; `REPO_URL=... npm run deploy` для другого remote).
+
 ## 🗂 Структура проекта
 
 ```
