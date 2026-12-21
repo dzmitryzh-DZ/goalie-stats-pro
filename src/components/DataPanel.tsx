@@ -61,6 +61,14 @@ export default function DataPanel() {
     flash('Токен удалён из этого браузера');
   };
 
+  // Объём локальных данных (localStorage ~ 5 МБ): предупреждаем заранее
+  const storageKb = (() => {
+    try {
+      const raw = localStorage.getItem('goalieZoneStatsV2');
+      return raw ? Math.round(raw.length / 1024) : 0;
+    } catch { return 0; }
+  })();
+
   const readLocalState = (): AppState | null => {
     const raw = localStorage.getItem('goalieZoneStatsV2');
     if (!raw) return null;
@@ -269,6 +277,10 @@ export default function DataPanel() {
       </div>
 
       {msg && <div className="text-xs font-semibold text-acc animate-in fade-in">{msg}</div>}
+      <div className="text-[10px] text-mut/70">
+        Локальные данные: <span className={storageKb > 3500 ? 'text-goal font-bold' : ''}>{storageKb} КБ</span> из ~5 МБ лимита браузера
+        {storageKb > 3500 ? ' — лимит близко, сделайте экспорт и очистите старые фото/сезоны' : ''}
+      </div>
     </div>
   );
 }

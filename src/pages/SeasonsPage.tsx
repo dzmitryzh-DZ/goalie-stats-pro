@@ -1,19 +1,7 @@
 import React, { useMemo } from 'react';
 import { useStore } from '../store';
-import { aggEvents, totals, selTotals, gaa, fmtDate } from '../utils/stats';
-
-// Единый с дашбордом язык: коралл — акцент, 7 ступеней без серого
-const ACCENT = 'rgb(255,130,100)';
-const INK = '#e8eef8';
-const svColor = (v: number) =>
-  v >= 95 ? '#4ade80' :
-  v >= 92 ? '#a3e635' :
-  v >= 89 ? '#fde047' :
-  v >= 86 ? '#fbbf24' :
-  v >= 83 ? '#fb923c' :
-  v >= 80 ? '#f87171' :
-  '#f87171';
-const MICRO = 'text-[10px] uppercase tracking-[0.14em] text-mut font-semibold';
+import { aggEvents, totals, selTotals, gaa, fmtDate, goalieOfRecord } from '../utils/stats';
+import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 
 interface SeasonAgg {
   seasonId: string;
@@ -42,7 +30,6 @@ export default function SeasonsPage() {
     let s = 0, g = 0, dS = 0, dG = 0, toi = 0, w = 0, l = 0, t = 0, ng = 0;
     let firstDate = '';
     sg.forEach(gm => {
-      const inGame = new Set(gm.events.filter(e => ids.includes(e.g)).map(e => e.g));
       const m = aggEvents(gm.events.filter(e => ids.includes(e.g)));
       const tt = totals(m);
       const st = selTotals(m);
@@ -53,7 +40,9 @@ export default function SeasonsPage() {
       s += tt.s; g += tt.g;
       dS += st.s; dG += st.g;
       ids.forEach(id => { toi += (+gm.toi?.[id]) || 0; });
-      if (gm.result && gm.result.gf != null && gm.result.ga != null && inGame.size > 0) {
+      // Решение W/L/T — только вратарю, который его заработал (goalieOfRecord)
+      const rec = goalieOfRecord(gm);
+      if (gm.result && gm.result.gf != null && gm.result.ga != null && rec && ids.includes(rec)) {
         const gf = +gm.result.gf || 0, ga = +gm.result.ga || 0;
         if (gf > ga) w++; else if (gf < ga) l++; else t++;
       }
@@ -125,7 +114,7 @@ export default function SeasonsPage() {
         lines.push([
           scope, r.seasonName, r.teamName || '', String(r.games), String(r.s), String(r.s - r.g), String(r.g),
           v !== null ? v.toFixed(1) : '', dv !== null ? dv.toFixed(1) : '',
-          r.games ? gaa(r.g, r.toi, r.games) : '', String(r.w), String(r.l), String(r.t),
+          r.games ? (gaa(r.g, r.toi) === '—' ? '' : gaa(r.g, r.toi)) : '', String(r.w), String(r.l), String(r.t),
         ].map(x => `"${String(x).replace(/"/g, '""')}"`).join(','));
       });
     };
@@ -253,7 +242,7 @@ export default function SeasonsPage() {
                             ? <span className="inline-flex items-center justify-center min-w-[3.5rem] h-7 px-2 rounded-md text-xs font-bold" style={{ background: `${svColor(dv)}22`, color: svColor(dv), boxShadow: `inset 0 0 0 1px ${svColor(dv)}55` }}>{dv.toFixed(1)}</span>
                             : <span className="text-mut">—</span>}
                         </td>
-                        <td className="py-2 px-2 text-center tabular-nums">{r.games ? gaa(r.g, r.toi, r.games) : '—'}</td>
+                        <td className="py-2 px-2 text-center tabular-nums">{r.games ? gaa(r.g, r.toi) : '—'}</td>
                         <td className="py-2 px-2 text-center tabular-nums whitespace-nowrap">
                           {r.w + r.l + r.t > 0 ? `${r.w}–${r.l}${r.t ? `–${r.t}` : ''}` : '—'}
                         </td>
@@ -270,7 +259,7 @@ export default function SeasonsPage() {
                       <td className="py-2 px-2 text-center tabular-nums" style={{ color: total.g ? '#f87171' : undefined }}>{total.g || '—'}</td>
                       <td className="py-2 px-2 text-center tabular-nums font-bold" style={{ color: sv(total) !== null ? svColor(sv(total)!) : undefined }}>{sv(total)!.toFixed(1)}</td>
                       <td className="py-2 px-2 text-center tabular-nums font-bold" style={{ color: dsv(total) !== null ? svColor(dsv(total)!) : undefined }}>{dsv(total)!.toFixed(1)}</td>
-                      <td className="py-2 px-2 text-center tabular-nums">{gaa(total.g, total.toi, total.games)}</td>
+                      <td className="py-2 px-2 text-center tabular-nums">{gaa(total.g, total.toi)}</td>
                       <td className="py-2 px-2 text-center tabular-nums whitespace-nowrap">{total.w + total.l + total.t > 0 ? `${total.w}–${total.l}${total.t ? `–${total.t}` : ''}` : '—'}</td>
                     </tr>
                   )}
@@ -328,7 +317,7 @@ export default function SeasonsPage() {
                       <td className="py-1 text-right tabular-nums font-bold" style={{ color: r.g ? '#f87171' : undefined }}>{r.g || '—'}</td>
                       <td className="py-1 text-right tabular-nums font-bold" style={{ color: v !== null ? svColor(v!) : undefined }}>{v !== null ? v.toFixed(1) : '—'}</td>
                       <td className="py-1 text-right tabular-nums font-bold" style={{ color: dv !== null ? svColor(dv!) : undefined }}>{dv !== null ? dv.toFixed(1) : '—'}</td>
-                      <td className="py-1 text-right tabular-nums">{gaa(r.g, r.toi, r.games)}</td>
+                      <td className="py-1 text-right tabular-nums">{gaa(r.g, r.toi)}</td>
                       <td className="py-1 text-right tabular-nums">{r.w + r.l + r.t > 0 ? `${r.w}–${r.l}${r.t ? `–${r.t}` : ''}` : '—'}</td>
                     </tr>
                   );
@@ -342,7 +331,7 @@ export default function SeasonsPage() {
                   <td className="py-1 text-right tabular-nums" style={{ color: total.g ? '#f87171' : undefined }}>{total.g}</td>
                   <td className="py-1 text-right tabular-nums font-bold" style={{ color: sv(total) !== null ? svColor(sv(total)!) : undefined }}>{sv(total)!.toFixed(1)}</td>
                   <td className="py-1 text-right tabular-nums font-bold" style={{ color: dsv(total) !== null ? svColor(dsv(total)!) : undefined }}>{dsv(total)!.toFixed(1)}</td>
-                  <td className="py-1 text-right tabular-nums">{gaa(total.g, total.toi, total.games)}</td>
+                  <td className="py-1 text-right tabular-nums">{gaa(total.g, total.toi)}</td>
                   <td className="py-1 text-right tabular-nums">{total.w + total.l + total.t > 0 ? `${total.w}–${total.l}${total.t ? `–${total.t}` : ''}` : '—'}</td>
                 </tr>
               </tbody>

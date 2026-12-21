@@ -4,20 +4,8 @@ import { ZONES, PERIODS, STRENGTHS, TARGETS, PLAYS, ZONE_PATHS, LABEL_POS, STR_G
 import type { Event } from '../types';
 import { aggEvents, totals, selTotals, pct, zoneName, normalizeTime, gaa, fmtDate } from '../utils/stats';
 import { isAdmin } from '../utils/auth';
+import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 
-// Коралл — сигнальный акцент (худшая зона), шкала SV% — фирменная
-const ACCENT = 'rgb(255,130,100)';
-const INK = '#e8eef8';
-// 7 ступеней под тёмный фон: зелёный → лайм → жёлтый → янтарь → оранж → красный
-const svColor = (v: number) =>
-  v >= 95 ? '#4ade80' :
-  v >= 92 ? '#a3e635' :
-  v >= 89 ? '#fde047' :
-  v >= 86 ? '#fbbf24' :
-  v >= 83 ? '#fb923c' :
-  v >= 80 ? '#f87171' :
-  '#ef4444';
-const MICRO = 'text-[10px] uppercase tracking-[0.14em] text-mut font-semibold';
 const CHIP = 'px-3 py-1 rounded-full text-xs font-bold border transition';
 
 // ── SVG sparkline с фиксированной осью периодов (точки только там, где были броски) ──
@@ -93,6 +81,7 @@ function TimeInput({ initial, onCommit }: { initial: string; onCommit: (t: strin
 export default function GamePage() {
   const game = useActiveGame();
   const goalies = useStore(s => s.goalies);
+  const games = useStore(s => s.games);
   const addEvent = useStore(s => s.addEvent);
   const undoLastEvent = useStore(s => s.undoLastEvent);
   const setGamePeriod = useStore(s => s.setGamePeriod);
@@ -174,12 +163,24 @@ export default function GamePage() {
     if (c.s >= 3 && (worstZone === null || c.g / c.s > (m[worstZone]?.g || 0) / (m[worstZone]?.s || 1))) worstZone = z.id;
   });
 
+  // Минуты для KPI GAA: при фильтре — TOI этого вратаря, иначе сумма TOI
+  // вратарей, у которых есть события в игре (или все введённые TOI игры).
+  const gameToi = (() => {
+    const toi = game.toi || {};
+    if (goalieFilter) return +toi[goalieFilter] || 0;
+    const ids = new Set(filteredEvents.map(e => e.g));
+    if (game.goalieId) ids.add(game.goalieId);
+    let sum = 0;
+    ids.forEach(id => { sum += +toi[id] || 0; });
+    return sum || Object.values(toi).reduce((a, v) => a + (+v || 0), 0);
+  })();
+
   const kpis: [string, string | number, string | undefined][] = [
     ['Shots', tt.s, undefined],
     ['Goals against', tt.g || '—', tt.g ? '#f87171' : undefined],
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
-    ['GAA', gaa(tt.g, 0, 1), undefined],
+    ['GAA', gaa(tt.g, gameToi), undefined],
   ];
 
   const periodRows = (() => {
@@ -212,7 +213,14 @@ export default function GamePage() {
             {goalies.find(p => p.id === game.goalieId)?.photo && <button onClick={() => setGoaliePhoto(game.goalieId, null)} className="px-1.5 py-1 rounded border border-goal/30 text-xs text-goal hover:bg-goal/10 transition" title="Remove photo">✕</button>}
             <button onClick={() => { const n = prompt('Goalie name:'); if (n?.trim()) addGoalie(n.trim()); }} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Add">+</button>
             <button onClick={() => { const n = prompt('New name:', goalies.find(p => p.id === game.goalieId)?.name); if (n?.trim()) renameGoalie(game.goalieId, n.trim()); }} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Rename">✎</button>
-            <button onClick={() => { if (goalies.length <= 1) { alert('Cannot delete the only goalie.'); return; } if (confirm(`Delete ${goalies.find(p => p.id === game.goalieId)?.name}?`)) deleteGoalie(game.goalieId); }} className="px-1.5 py-1 rounded border border-goal/30 text-xs text-goal hover:bg-goal/10 transition" title="Delete">✕</button>
+            <button onClick={() => {
+              if (goalies.length <= 1) { alert('Cannot delete the only goalie.'); return; }
+              const gname = goalies.find(p => p.id === game.goalieId)?.name || '';
+              const evCnt = games.reduce((a, gm) => a + gm.events.filter(e => e.g === game.goalieId).length, 0);
+              const mins = games.reduce((a, gm) => a + (+(gm.toi?.[game.goalieId]) || 0), 0);
+              const warn = evCnt ? `\n${evCnt} event(s)${mins ? ` and ${mins} min` : ''} will be moved to another goalie.` : '';
+              if (confirm(`Delete ${gname}?${warn}`)) deleteGoalie(game.goalieId);
+            }} className="px-1.5 py-1 rounded border border-goal/30 text-xs text-goal hover:bg-goal/10 transition" title="Delete">✕</button>
           </div>}
           {admin && <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={e => {
             const file = e.target.files?.[0]; if (!file) return;
@@ -518,7 +526,7 @@ export default function GamePage() {
             <tbody>{(() => {
               const ids = new Set<string>(); game.events.forEach(e => ids.add(e.g)); if (game.goalieId) ids.add(game.goalieId);
               return Array.from(ids).map((gid, ri) => { let s = 0, gg = 0; game.events.forEach(e => { if (e.g === gid) { s++; if (e.t === 'goal') gg++; } }); const toi = (game.toi && +game.toi[gid]) || 0; const gsv = s > 0 ? 100 * (s - gg) / s : null;
-                return (<tr key={gid} className="border-b border-line/10 fade-row" style={{ ['--i' as any]: ri, transition: 'opacity 0.15s' }}><td className="py-2 pr-2 font-medium whitespace-nowrap"><div className="flex items-center gap-2">{(() => { const gp = goalies.find(p => p.id === gid); return gp?.photo ? <img src={gp.photo} alt="" className="w-6 h-6 rounded-full object-cover bg-panel2" /> : null; })()}{goalies.find(p => p.id === gid)?.name || '—'}</div></td><td className="py-2 px-2 text-right tabular-nums">{s}</td><td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: gg ? '#f87171' : undefined }}>{gg || '—'}</td><td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(s - gg, s)}</td><td className="py-2 px-2 text-right">{admin ? <input type="number" min="0" max="300" step="0.5" value={toi || ''} onChange={e => setGameToi(game.id, gid, parseFloat(e.target.value) || 0)} placeholder="60" className="bg-panel2/70 border border-line/20 rounded px-1 py-0.5 w-12 text-right text-xs text-ink" /> : <span className="text-xs tabular-nums text-mut">{toi || '—'}</span>}</td><td className="py-2 px-2 text-right tabular-nums">{gaa(gg, toi, 1)}</td></tr>);
+                return (<tr key={gid} className="border-b border-line/10 fade-row" style={{ ['--i' as any]: ri, transition: 'opacity 0.15s' }}><td className="py-2 pr-2 font-medium whitespace-nowrap"><div className="flex items-center gap-2">{(() => { const gp = goalies.find(p => p.id === gid); return gp?.photo ? <img src={gp.photo} alt="" className="w-6 h-6 rounded-full object-cover bg-panel2" /> : null; })()}{goalies.find(p => p.id === gid)?.name || '—'}</div></td><td className="py-2 px-2 text-right tabular-nums">{s}</td><td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: gg ? '#f87171' : undefined }}>{gg || '—'}</td><td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(s - gg, s)}</td><td className="py-2 px-2 text-right">{admin ? <input type="number" min="0" max="300" step="0.5" value={toi || ''} onChange={e => setGameToi(game.id, gid, parseFloat(e.target.value) || 0)} placeholder="60" className="bg-panel2/70 border border-line/20 rounded px-1 py-0.5 w-12 text-right text-xs text-ink" /> : <span className="text-xs tabular-nums text-mut">{toi || '—'}</span>}</td><td className="py-2 px-2 text-right tabular-nums">{gaa(gg, toi)}</td></tr>);
               });
             })()}</tbody>
           </table>

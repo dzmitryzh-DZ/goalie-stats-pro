@@ -4,20 +4,7 @@ import { ZONES, PERIODS, STRENGTHS, TARGETS, PLAYS, STR_GRP_COLORS, STR_GRP_NAME
 import type { Game } from '../types';
 import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName } from '../utils/stats';
 import { useNavigate } from 'react-router-dom';
-
-// Единый с дашбордом язык: коралл — акцент и худшая зона, тепло и каскады
-const ACCENT = 'rgb(255,130,100)';
-const INK = '#e8eef8';
-// 7 ступеней: красный → оранжевый → янтарь → жёлтый → зелёный (всё яркое, без серого)
-const svColor = (v: number) =>
-  v >= 95 ? '#4ade80' : // green-700
-  v >= 92 ? '#a3e635' : // green-600
-  v >= 89 ? '#fde047' : // yellow-700
-  v >= 86 ? '#fbbf24' : // amber-600
-  v >= 83 ? '#fb923c' : // orange-600
-  v >= 80 ? '#f87171' : // orange-700
-  '#ef4444';           // red-600
-const MICRO = 'text-[10px] uppercase tracking-[0.14em] text-mut font-semibold';
+import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 
 // Aggregate events across multiple games
 function aggGames(games: Game[]): Record<number, { s: number; g: number }> {
@@ -104,25 +91,18 @@ export default function PeriodPage() {
   const sortedGames = useMemo(() => [...seasonGames].sort((a, b) => a.date < b.date ? -1 : 1), [seasonGames]);
   const [dateFrom, setDateFrom] = useState(sortedGames[0]?.date || '');
   const [dateTo, setDateTo] = useState(sortedGames[sortedGames.length - 1]?.date || '');
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [checkedGoalies, setCheckedGoalies] = useState<Record<string, boolean>>({});
+  // Отмечено всё по умолчанию; в state храним только снятые галочки.
+  // Раньше состояние дописывалось прямо в рендере (мутация объекта состояния).
+  const [unchecked, setUnchecked] = useState<Record<string, boolean>>({});
+  const [uncheckedGoalies, setUncheckedGoalies] = useState<Record<string, boolean>>({});
 
   // Filter games by date range
   const rangeGames = useMemo(() => {
     return sortedGames.filter(g => (!dateFrom || g.date >= dateFrom) && (!dateTo || g.date <= dateTo));
   }, [sortedGames, dateFrom, dateTo]);
 
-  // Initialize checked state for new games in range
-  rangeGames.forEach(g => {
-    if (!(g.id in checked)) checked[g.id] = true;
-  });
-  // Initialize checked state for goalies (default: all selected)
-  goalies.forEach(p => {
-    if (!(p.id in checkedGoalies)) checkedGoalies[p.id] = true;
-  });
-
-  const selectedGames = rangeGames.filter(g => checked[g.id]);
-  const selGoalie = (id: string) => checkedGoalies[id] !== false;
+  const selectedGames = useMemo(() => rangeGames.filter(g => !unchecked[g.id]), [rangeGames, unchecked]);
+  const selGoalie = (id: string) => !uncheckedGoalies[id];
   const selectedGoalies = goalies.filter(p => selGoalie(p.id));
   const goalieFilterActive = selectedGoalies.length < goalies.length;
 
@@ -130,7 +110,7 @@ export default function PeriodPage() {
   const statGames = useMemo(
     () => selectedGames.map(g => ({ ...g, events: g.events.filter(e => selGoalie(e.g)) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedGames, checkedGoalies]
+    [selectedGames, uncheckedGoalies]
   );
 
   const m = aggGames(statGames);
@@ -161,10 +141,10 @@ export default function PeriodPage() {
       const s = r ? r.s : 0, gg = r ? r.g : 0, ng = r ? r.games.size : 0;
       let toi = 0;
       selectedGames.forEach(g => { toi += (g.toi && +g.toi[p.id]) || 0; });
-      return { ...p, s, g: gg, ng, toi, gaa: gaa(gg, toi, ng) };
+      return { ...p, s, g: gg, ng, toi, gaa: gaa(gg, toi) };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statGames, selectedGames, goalies, checkedGoalies]);
+  }, [statGames, selectedGames, goalies, uncheckedGoalies]);
 
   // Sparkline: SV% по ВСЕМ выбранным играм, отдельно по каждому вратарю
   const sparkRows = useMemo(() => {
@@ -179,7 +159,7 @@ export default function PeriodPage() {
       return { ...p, pts, avg };
     }).filter(r => r.pts.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statGames, goalies, checkedGoalies]);
+  }, [statGames, goalies, uncheckedGoalies]);
 
   // Period breakdown
   const periodStats = useMemo(() => {
@@ -258,30 +238,22 @@ export default function PeriodPage() {
   };
 
   const toggleCheck = (id: string) => {
-    setChecked(prev => ({ ...prev, [id]: !prev[id] }));
+    setUnchecked(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const selectAll = () => {
-    const nc: Record<string, boolean> = {};
-    rangeGames.forEach(g => { nc[g.id] = true; });
-    setChecked(nc);
-  };
+  const selectAll = () => setUnchecked({});
 
   const selectNone = () => {
     const nc: Record<string, boolean> = {};
-    rangeGames.forEach(g => { nc[g.id] = false; });
-    setChecked(nc);
+    rangeGames.forEach(g => { nc[g.id] = true; });
+    setUnchecked(nc);
   };
 
   const toggleGoalie = (id: string) => {
-    setCheckedGoalies(prev => ({ ...prev, [id]: !prev[id] }));
+    setUncheckedGoalies(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const selectAllGoalies = () => {
-    const nc: Record<string, boolean> = {};
-    goalies.forEach(p => { nc[p.id] = true; });
-    setCheckedGoalies(nc);
-  };
+  const selectAllGoalies = () => setUncheckedGoalies({});
 
   // CSV export
   const exportCsv = () => {
@@ -338,8 +310,8 @@ export default function PeriodPage() {
         </div>
         <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-1">
           {rangeGames.map(g => (
-            <label key={g.id} className={`flex items-center gap-2 px-3 py-1.5 border rounded-lg cursor-pointer text-sm transition ${checked[g.id] ? 'border-acc bg-panel2/70' : 'border-line bg-panel2/70 opacity-50 hover:opacity-80'}`}>
-              <input type="checkbox" checked={!!checked[g.id]} onChange={() => toggleCheck(g.id)} />
+            <label key={g.id} className={`flex items-center gap-2 px-3 py-1.5 border rounded-lg cursor-pointer text-sm transition ${!unchecked[g.id] ? 'border-acc bg-panel2/70' : 'border-line bg-panel2/70 opacity-50 hover:opacity-80'}`}>
+              <input type="checkbox" checked={!unchecked[g.id]} onChange={() => toggleCheck(g.id)} />
               <span>{fmtDate(g.date)}{g.opponent ? ` · ${g.opponent}` : ''}</span>
               <span className="text-xs text-mut">({g.events.length})</span>
             </label>
@@ -557,7 +529,7 @@ export default function PeriodPage() {
                     <td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: t.g ? '#f87171' : undefined }}>{t.g || '—'}</td>
                     <td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(t.s - t.g, t.s)}</td>
                     <td className="py-2 px-2 text-left text-xs text-mut">{topS > 0 ? `Z${topZ} · ${zoneName(topZ!)} (${topS})` : '—'}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{gaa(t.g, toiG, 1)}</td>
+                    <td className="py-2 px-2 text-right tabular-nums">{gaa(t.g, toiG)}</td>
                     <td className="py-2 pl-3"><span className="text-[11px] font-semibold pb-0.5 border-b-2" style={{ borderColor: ACCENT, color: INK }}>open</span></td>
                   </tr>
                 );
@@ -873,7 +845,7 @@ export default function PeriodPage() {
                     <td className="py-1 text-right tabular-nums">{t.s}</td>
                     <td className="py-1 text-right tabular-nums font-bold" style={{ color: t.g ? '#f87171' : undefined }}>{t.g || '—'}</td>
                     <td className="py-1 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(t.s - t.g, t.s)}</td>
-                    <td className="py-1 text-right text-neutral-600">{topS > 0 ? `Z${topZ}` : '—'} <span className="text-neutral-400">({gaa(t.g, toiG, 1)} GAA)</span></td>
+                    <td className="py-1 text-right text-neutral-600">{topS > 0 ? `Z${topZ}` : '—'} <span className="text-neutral-400">{gaa(t.g, toiG) === '—' ? '' : ` (${gaa(t.g, toiG)} GAA)`}</span></td>
                   </tr>
                 );
               })}

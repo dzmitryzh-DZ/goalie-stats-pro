@@ -1,30 +1,8 @@
 import React, { useMemo } from 'react';
 import { useStore } from '../store';
 import { ZONES, PERIODS, STRENGTHS, STR_GRP_COLORS, STR_GRP_NAMES } from '../types';
-import { pct, gaa, fmtDate } from '../utils/stats';
-
-// Единственный акцент: коралл — интерактив и худшая зона
-const ACCENT = 'rgb(255,130,100)';
-const INK = '#e8eef8';
-
-// 7 ступеней: красный → оранжевый → янтарь → жёлтый → зелёный (всё яркое, без серого)
-const svColor = (v: number) =>
-  v >= 95 ? '#4ade80' : // green-700
-  v >= 92 ? '#a3e635' : // green-600
-  v >= 89 ? '#fde047' : // yellow-700
-  v >= 86 ? '#fbbf24' : // amber-600
-  v >= 83 ? '#fb923c' : // orange-600
-  v >= 80 ? '#f87171' : // orange-700
-  '#ef4444';           // red-600
-
-const MICRO = 'text-[10px] uppercase tracking-[0.14em] text-mut font-semibold';
-
-// Цвет количества голов за период: 0 — зелёный, дальше теплее
-const gaColor = (n: number) =>
-  n === 0 ? '#4ade80' :
-  n === 1 ? '#fbbf24' :
-  n === 2 ? '#fb923c' :
-  '#f87171';
+import { pct, gaa, fmtDate, goalieOfRecord } from '../utils/stats';
+import { ACCENT, INK, svColor, gaColor, MICRO } from '../utils/colors';
 
 export default function DashboardPage() {
   const games = useStore(s => s.games);
@@ -58,22 +36,22 @@ export default function DashboardPage() {
         goalieIds.forEach(id => { if (g.toi[id]) per[id].toi += (+g.toi[id] || 0); });
       }
       if (g.result && g.result.gf != null && g.result.ga != null) {
-        const gf = +g.result.gf || 0, ga = +g.result.ga || 0;
-        const inGame = new Set(g.events.map(e => e.g));
-        goalieIds.forEach(id => {
-          if (inGame.has(id)) {
-            if (gf > ga) per[id].w++;
-            else if (gf < ga) per[id].l++;
-            else per[id].t++;
-          }
-        });
+        // Решение W/L/T — только вратарю, который его заработал (goalieOfRecord),
+        // иначе в матче с двумя вратарями победа шла обоим
+        const rec = goalieOfRecord(g);
+        if (rec && per[rec]) {
+          const gf = +g.result.gf || 0, ga = +g.result.ga || 0;
+          if (gf > ga) per[rec].w++;
+          else if (gf < ga) per[rec].l++;
+          else per[rec].t++;
+        }
       }
     });
 
     return goalies.filter(p => goalieIds.includes(p.id)).map(p => {
       const r = per[p.id];
       const ng = r ? r.games.size : 0;
-      return { ...p, ...r, ng, gaaVal: gaa(r?.g || 0, r?.toi || 0, ng) };
+      return { ...p, ...r, ng, gaaVal: gaa(r?.g || 0, r?.toi || 0) };
     });
   }, [seasonGames, goalies, goalieIds]);
 

@@ -116,7 +116,7 @@ export const useStore = create<Store>()(
           const gid = state.lastGoalieId || state.goalies[0]?.id || '';
           games.push(mkGame(todayStr(), '', gid, state.activeSeasonId || undefined));
         }
-        set({ games, activeId: games[0].id });
+        set({ games, activeId: games[games.length - 1].id });
       },
 
       updateGameResult: (id, gf, ga, dec) => {
@@ -133,11 +133,9 @@ export const useStore = create<Store>()(
 
       addGoalie: (name) => {
         const p = mkGoalie(name);
-        set(state => ({
-          goalies: [...state.goalies, p],
-          lastGoalieId: p.id,
-          games: state.games.map(g => g.events.length === 0 && !g.result ? { ...g, goalieId: p.id } : g)
-        }));
+        // Новый вратарь только добавляется в список: существующие игры
+        // (даже пустые) не переписываются на него
+        set(state => ({ goalies: [...state.goalies, p], lastGoalieId: p.id }));
       },
 
       renameGoalie: (id, name) => {
@@ -314,7 +312,7 @@ export const useStore = create<Store>()(
           activeId: data.activeId || null,
           lastGoalieId: data.lastGoalieId || null,
           mirror: !!data.mirror,
-          locked: typeof data.locked === 'boolean' ? data.locked : true,
+          locked: typeof data.locked === 'boolean' ? data.locked : get().locked,
           media: data.media || {},
           autoDiskSync: !!data.autoDiskSync,
         };
@@ -400,11 +398,12 @@ export const useStore = create<Store>()(
             teamId: sn.teamId ? teamMap[sn.teamId] || sn.teamId : undefined,
           }));
 
-        // Merge games (skip duplicates by date+opponent within same season)
-        const existingKeys = new Set(state.games.map(g => `${g.seasonId || ''}|${g.date}|${(g.opponent||'').toLowerCase()}`));
+        // Merge games: дубль = тот же сезон + дата + соперник И то же число событий/счёт,
+        // чтобы два матча в один день с одним соперником (турнир) не потерялись
+        const gameKey = (g: Game) => `${g.seasonId || ''}|${g.date}|${(g.opponent || '').toLowerCase()}|${(g.events || []).length}|${g.result ? `${g.result.gf}:${g.result.ga}` : '-'}`;
+        const existingKeys = new Set(state.games.map(gameKey));
         const fallbackSeason = state.activeSeasonId || state.seasons[0]?.id || '';
         const newGames = (data.games || [])
-          .filter((gm: Game) => !existingKeys.has(`${seasonMap[gm.seasonId || ''] || gm.seasonId || ''}|${gm.date}|${(gm.opponent||'').toLowerCase()}`))
           .map((gm: Game) => ({
             ...gm,
             id: uid(),
@@ -417,7 +416,8 @@ export const useStore = create<Store>()(
             toi: gm.toi || {},
             period: gm.period || '1',
             result: gm.result || null,
-          }));
+          }))
+          .filter((gm: Game) => !existingKeys.has(gameKey(gm)));
 
         set({
           goalies: [...state.goalies, ...newGoalies],

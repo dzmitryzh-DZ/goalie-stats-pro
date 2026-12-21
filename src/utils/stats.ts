@@ -1,4 +1,4 @@
-import type { Event } from '../types';
+import type { Event, Game } from '../types';
 import { ZONES } from '../types';
 
 export interface ZoneStats { s: number; g: number; }
@@ -33,9 +33,26 @@ export function pct(a: number, b: number) {
   return b > 0 ? (100 * a / b).toFixed(1) + '%' : '—';
 }
 
-export function gaa(goals: number, toi: number, games: number) {
+// GAA = 60 × голы / минуты. Без введённых минут показать нечего — «—»,
+// а не «голы за игру» под видом GAA.
+export function gaa(goals: number, toi: number) {
   if (toi > 0) return (goals * 60 / toi).toFixed(2);
-  return games > 0 ? (goals / games).toFixed(2) : '0.00';
+  return '—';
+}
+
+// Вратарь, которому записывается решение (W/L/T) в матче:
+// 1) больше всех минут по TOI; 2) иначе — назначенный вратарь игры;
+// 3) иначе — единственный, у кого в игре есть события.
+// Нужен, чтобы в матче с двумя вратарями победа не засчитывалась обоим.
+export function goalieOfRecord(game: Game): string | null {
+  const toi = Object.entries(game.toi || {}).filter(([, v]) => +v > 0);
+  if (toi.length) {
+    toi.sort((a, b) => +b[1] - +a[1]);
+    return toi[0][0];
+  }
+  if (game.goalieId) return game.goalieId;
+  const ids = new Set(game.events.map(e => e.g).filter(Boolean));
+  return ids.size === 1 ? [...ids][0] : null;
 }
 
 export function fmtDate(s: string) {
