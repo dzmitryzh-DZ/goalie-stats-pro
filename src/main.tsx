@@ -30,7 +30,10 @@ function Root() {
         if (!data || !Array.isArray(data.games) || !data.games.length) return;
         useStore.getState().importData(data);
         setNote(`☁️ Загружено с Яндекс.Диска: ${data.games.length} игр`);
-      } catch { /* нет сети или неверный пароль — молча пропускаем */ }
+      } catch (e: any) {
+        // Раньше ошибка глоталась молча (сеть/токен/пароль) — теперь видно, почему не подтянулось.
+        setNote(`☁️ Не удалось загрузить с Диска: ${e?.message || e}`);
+      }
     })();
   }, [unlocked]);
 

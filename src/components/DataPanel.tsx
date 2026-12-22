@@ -128,7 +128,10 @@ export default function DataPanel() {
   };
 
   // ── Автобэкап: debounce 10 сек после любого изменения ────
+  // Статус последней автозаписи виден рядом с чекбоксом: раньше ошибки
+  // (сеть, истёкший токен) терялись молча.
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [syncNote, setSyncNote] = useState<{ kind: 'saving' | 'ok' | 'err'; text: string } | null>(null);
   useEffect(() => {
     if (!autoDiskSync) return;
     const unsub = useStore.subscribe((s, prev) => {
@@ -136,9 +139,14 @@ export default function DataPanel() {
       if (s.games === prev.games && s.goalies === prev.goalies && s.media === prev.media && s.seasons === prev.seasons && s.teams === prev.teams && s.activeSeasonId === prev.activeSeasonId) return;
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(async () => {
+        setSyncNote({ kind: 'saving', text: 'Автобэкап: запись на Диск…' });
         try {
           await uploadToDisk();
-        } catch { /* нет сети — попробуем после следующего изменения */ }
+          const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          setSyncNote({ kind: 'ok', text: `Автобэкап: сохранено в ${t}` });
+        } catch (e: any) {
+          setSyncNote({ kind: 'err', text: `Автобэкап: ошибка — ${e?.message || e}` });
+        }
       }, 10_000);
     });
     return () => {
@@ -260,11 +268,16 @@ export default function DataPanel() {
                 <input
                   type="checkbox"
                   checked={autoDiskSync}
-                  onChange={e => setAutoDiskSync(e.target.checked)}
+                  onChange={e => { setAutoDiskSync(e.target.checked); if (!e.target.checked) setSyncNote(null); }}
                   className="accent-current"
                 />
                 Автобэкап
               </label>
+              {syncNote && (
+                <span className={`text-[10px] font-semibold ${syncNote.kind === 'err' ? 'text-goal' : syncNote.kind === 'ok' ? 'text-ok' : 'text-mut'}`}>
+                  {syncNote.text}
+                </span>
+              )}
               <button onClick={handleDisconnect} className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-goal/30 text-goal hover:bg-goal/10 transition">
                 Забыть токен
               </button>

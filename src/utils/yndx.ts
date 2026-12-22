@@ -22,6 +22,16 @@ export function setToken(token: string | null): void {
 
 // ── Базовый запрос ────────────────────────────────────────
 
+// Ошибка API Диска со статусом — вызывающий код различает «файла ещё нет» (404)
+export class DiskError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'DiskError';
+    this.status = status;
+  }
+}
+
 async function api(path: string, init?: RequestInit): Promise<Response> {
   const token = getToken();
   if (!token) throw new Error('Не задан токен Яндекс.Диска');
@@ -36,8 +46,8 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
       if (err?.message) msg = err.message;
       else if (err?.error) msg = `${err.error}: ${err?.description || ''}`;
     } catch { /* не JSON */ }
-    if (res.status === 401) throw new Error('Токен недействителен — получите новый на Полигоне Яндекса');
-    throw new Error(msg);
+    if (res.status === 401) throw new DiskError('Токен недействителен — получите новый на Полигоне Яндекса', 401);
+    throw new DiskError(msg, res.status);
   }
   return res;
 }
@@ -72,9 +82,15 @@ export async function uploadFile(diskPath: string, content: string): Promise<voi
   if (!put.ok) throw new Error(`Ошибка загрузки файла: HTTP ${put.status}`);
 }
 
-// Скачивание содержимого; null если файла нет
+// Скачивание содержимого; null если файла на Диске ещё нет (404)
 export async function downloadFile(diskPath: string): Promise<string | null> {
-  const res = await api(`/resources/download?path=${encodeURIComponent(diskPath)}`);
+  let res: Response;
+  try {
+    res = await api(`/resources/download?path=${encodeURIComponent(diskPath)}`);
+  } catch (e) {
+    if (e instanceof DiskError && e.status === 404) return null;
+    throw e;
+  }
   const { href } = await res.json();
   const get = await fetch(href);
   if (!get.ok) throw new Error(`Ошибка скачивания: HTTP ${get.status}`);
