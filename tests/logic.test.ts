@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gaa, goalieOfRecord, normalizeTime, aggEvents, totals, selTotals, pct } from '../src/utils/stats';
 import { svColor } from '../src/utils/colors';
+import { qualityStats, shotCell, SAVE_W, GOAL_W } from '../src/utils/quality';
 import type { Game } from '../src/types';
 
 // Заглушки браузерного окружения нужны до импорта store: zustand persist
@@ -56,6 +57,37 @@ test('svColor: границы 7 ступеней', () => {
   assert.equal(svColor(95), '#4ade80');
   assert.equal(svColor(80), '#f87171');
   assert.equal(svColor(79), '#ef4444');
+});
+
+// ── quality (методика весов из xlsx «Оценка вратаря») ─────
+
+test('quality: вес сейва + вес гола = 2.00 во всех 36 клетках', () => {
+  for (let z = 0; z < 4; z++) {
+    for (let t = 0; t < 9; t++) {
+      assert.ok(Math.abs(SAVE_W[z][t] + GOAL_W[z][t] - 2) < 1e-9, `z${z + 1} t${t}: ${SAVE_W[z][t]}+${GOAL_W[z][t]}`);
+    }
+  }
+});
+
+test('quality: сейв в пятаке через экран = 1.6, гол = 0.4 → индекс 0.80', () => {
+  const e1 = { ts: 1, z: 6, t: 'save', g: 'p1', p: '1', play: ['Screen'] };
+  const e2 = { ts: 2, z: 6, t: 'goal', g: 'p1', p: '1', play: ['Screen'] };
+  const q = qualityStats([e1 as any, e2 as any]);
+  assert.equal(q.svIndex, 1.6);
+  assert.equal(q.goalIndex, 0.4);
+  assert.equal(q.totalIndex, 2);
+  assert.ok(q.quality !== null && Math.abs(q.quality - 0.8) < 1e-9);
+});
+
+test('quality: зона 10 вне схемы, неописанный play → тип «обычный бросок»', () => {
+  const e1 = { ts: 1, z: 10, t: 'save', g: 'p1', p: '1' };
+  const q = qualityStats([e1 as any]);
+  assert.equal(q.shots, 0);
+  assert.equal(q.excluded, 1);
+  assert.equal(q.quality, null);
+  const e2 = { ts: 2, z: 1, t: 'save', g: 'p1', p: '1', play: ['Something New'] };
+  assert.equal(shotCell(e2 as any)?.[1], 0); // → тип 0
+  assert.equal(qualityStats([e2 as any]).svIndex, 0.1); // зона 3 (фланги) × обычный = 0.1
 });
 
 // ── store ────────────────────────────────────────────────

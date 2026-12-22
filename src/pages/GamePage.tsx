@@ -3,6 +3,7 @@ import { useStore, useActiveGame } from '../store';
 import { ZONES, PERIODS, STRENGTHS, TARGETS, PLAYS, ZONE_PATHS, LABEL_POS, STR_GRP_COLORS } from '../types';
 import type { Event } from '../types';
 import { aggEvents, totals, selTotals, pct, zoneName, zoneNameShort, normalizeTime, gaa, fmtDate } from '../utils/stats';
+import { qualityStats } from '../utils/quality';
 import { isAdmin } from '../utils/auth';
 import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 
@@ -155,6 +156,8 @@ export default function GamePage() {
 
   const svVal = tt.s > 0 ? 100 * (tt.s - tt.g) / tt.s : null;
   const dsvVal = st.s > 0 ? 100 * (st.s - st.g) / st.s : null;
+  // Индекс качества по методике весов (зона×тип броска): 0–1, ближе к 1 — лучше
+  const q = qualityStats(filteredEvents);
 
   // Худшая опасная зона (объём ≥3) — коралловое кольцо в таблице
   let worstZone: number | null = null;
@@ -181,6 +184,7 @@ export default function GamePage() {
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
     ['GAA', gaa(tt.g, gameToi), undefined],
+    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined],
   ];
 
   const periodRows = (() => {

@@ -8,7 +8,7 @@ import { svColor } from '../utils/colors';
 // виден только в @media print при body.report-mode.
 // Вынесен из PeriodPage, чтобы страница не разрасталась до 900 строк.
 
-export interface ReportGoalie { id: string; name: string; s: number; g: number; ng: number; gaa: string; }
+export interface ReportGoalie { id: string; name: string; s: number; g: number; ng: number; gaa: string; idx?: number | null; }
 export interface ReportPeriod { period: string; s: number; g: number; }
 export interface ReportRecord { w: number; l: number; t: number; hasResults: boolean; }
 
@@ -22,6 +22,7 @@ export interface SeasonReportProps {
   goaliesLabel: string | null;
   svVal: number | null;
   dsvVal: number | null;
+  quality: number | null;
   tt: { s: number; g: number };
   statsByZone: Record<number, { s: number; g: number }>;
   rec: ReportRecord;
@@ -38,7 +39,7 @@ export interface SeasonReportProps {
 export default function SeasonReport(props: SeasonReportProps) {
   const {
     seasonName, teamName, teamLogo, dateFrom, dateTo, gamesCount, goaliesLabel,
-    svVal, dsvVal, tt, statsByZone, rec, goalieStats, periodStats, statGames,
+    svVal, dsvVal, quality, tt, statsByZone, rec, goalieStats, periodStats, statGames,
     isGoalieSelected, hasGoalEvents, strByGrp, tgtBreakdown, playBreakdown,
   } = props;
 
@@ -70,6 +71,7 @@ export default function SeasonReport(props: SeasonReportProps) {
                 ['Games', gamesCount, undefined], ['Shots', tt.s, undefined], ['Saves', tt.s - tt.g, undefined],
                 ['GA', tt.g, tt.g ? '#f87171' : undefined],
                 ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) + '%' : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
+                ['Index', quality !== null ? quality.toFixed(2) : '—', quality !== null ? svColor(quality * 100) : undefined],
                 ['Record', rec.hasResults ? `${rec.w}–${rec.l}${rec.t ? `–${rec.t}` : ''}` : '—', undefined],
               ].map(([l, v, c], i) => (
                 <td key={l as string} className={`py-1.5 ${i ? 'border-l border-neutral-300 pl-3' : ''}`}>
@@ -127,7 +129,7 @@ export default function SeasonReport(props: SeasonReportProps) {
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b border-black text-left">
-                {['Goalie', 'G', 'Sh', 'GA', 'SV%', 'GAA'].map((h, i) => (
+                {['Goalie', 'G', 'Sh', 'GA', 'SV%', 'GAA', 'Idx'].map((h, i) => (
                   <th key={h} className={`py-1 text-[9px] uppercase tracking-widest text-neutral-600 ${i ? 'text-right' : ''}`}>{h}</th>
                 ))}
               </tr>
@@ -143,6 +145,7 @@ export default function SeasonReport(props: SeasonReportProps) {
                     <td className="py-1 text-right tabular-nums font-bold" style={{ color: p.g ? '#f87171' : undefined }}>{p.g || '—'}</td>
                     <td className="py-1 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(p.s - p.g, p.s)}</td>
                     <td className="py-1 text-right tabular-nums">{p.gaa}</td>
+                    <td className="py-1 text-right tabular-nums font-bold" style={{ color: p.idx !== null && p.idx !== undefined ? svColor(p.idx * 100) : undefined }}>{p.idx !== null && p.idx !== undefined ? p.idx.toFixed(2) : '—'}</td>
                   </tr>
                 );
               })}

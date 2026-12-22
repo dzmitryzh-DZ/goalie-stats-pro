@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useStore } from '../store';
 import { ZONES, PERIODS, STRENGTHS, STR_GRP_COLORS, STR_GRP_NAMES } from '../types';
 import { pct, gaa, fmtDate, goalieOfRecord } from '../utils/stats';
+import { qualityStats } from '../utils/quality';
 import { ACCENT, INK, svColor, gaColor, MICRO } from '../utils/colors';
 
 export default function DashboardPage() {
@@ -51,7 +52,8 @@ export default function DashboardPage() {
     return goalies.filter(p => goalieIds.includes(p.id)).map(p => {
       const r = per[p.id];
       const ng = r ? r.games.size : 0;
-      return { ...p, ...r, ng, gaaVal: gaa(r?.g || 0, r?.toi || 0) };
+      const qq = qualityStats(seasonGames.flatMap(g => g.events.filter(e => e.g === p.id)));
+      return { ...p, ...r, ng, gaaVal: gaa(r?.g || 0, r?.toi || 0), idx: qq.quality };
     });
   }, [seasonGames, goalies, goalieIds]);
 
@@ -255,7 +257,7 @@ export default function DashboardPage() {
                       ['Games', p.ng],
                       ['GAA', p.gaaVal],
                       ['Minutes', p.toi ? Math.round(p.toi) : '—'],
-                      ['GA', p.g || '—'],
+                      ['Index', (p as any).idx !== null && (p as any).idx !== undefined ? (p as any).idx.toFixed(2) : '—'],
                     ].map(([l, v]) => (
                       <div key={l as string}>
                         <div className="text-base font-bold tabular-nums">{v}</div>

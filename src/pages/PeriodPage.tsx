@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { ZONES, PERIODS, STRENGTHS, TARGETS, PLAYS, STR_GRP_COLORS, STR_GRP_NAMES } from '../types';
 import type { Game } from '../types';
 import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName, zoneNameShort, goalieOfRecord } from '../utils/stats';
+import { qualityStats } from '../utils/quality';
 import { useNavigate } from 'react-router-dom';
 import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 import SeasonReport from '../components/SeasonReport';
@@ -141,6 +142,8 @@ export default function PeriodPage() {
 
   const svVal = tt.s > 0 ? 100 * (tt.s - tt.g) / tt.s : null;
   const dsvVal = st.s > 0 ? 100 * (st.s - st.g) / st.s : null;
+  // Индекс качества по методике весов (зона×тип броска): 0–1, ближе к 1 — лучше
+  const q = qualityStats(allEvents);
   const rec = recordParts(selectedGames, goalieFilterActive ? new Set(selectedGoalies.map(p => p.id)) : null);
   // «Игры» считаем по играм, где у выбранных вратарей есть события — как в
   // таблице By goalie; пустые отмеченные игры не раздувают KPI.
@@ -162,7 +165,8 @@ export default function PeriodPage() {
       const s = r ? r.s : 0, gg = r ? r.g : 0, ng = r ? r.games.size : 0;
       let toi = 0;
       selectedGames.forEach(g => { toi += (g.toi && +g.toi[p.id]) || 0; });
-      return { ...p, s, g: gg, ng, toi, gaa: gaa(gg, toi) };
+      const qq = qualityStats(statGames.flatMap(g => g.events.filter(e => e.g === p.id)));
+      return { ...p, s, g: gg, ng, toi, gaa: gaa(gg, toi), idx: qq.quality };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statGames, selectedGames, goalies, uncheckedGoalies]);
@@ -311,6 +315,7 @@ export default function PeriodPage() {
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
     ['Record', rec.hasResults ? `${rec.w}–${rec.l}${rec.t ? `–${rec.t}` : ''}` : '—', undefined],
+    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined],
   ];
 
   return (
@@ -575,6 +580,7 @@ export default function PeriodPage() {
                 <th className={`${MICRO} py-2 px-2 text-right font-semibold`}>SV%</th>
                 <th className={`${MICRO} py-2 px-2 text-right font-semibold`}>Minutes</th>
                 <th className={`${MICRO} py-2 px-2 text-right font-semibold`}>GAA</th>
+                <th className={`${MICRO} py-2 px-2 text-right font-semibold`} title="Индекс качества: взвешенные сейвы ÷ общий индекс (0–1)">Index</th>
               </tr>
             </thead>
             <tbody>
@@ -589,10 +595,11 @@ export default function PeriodPage() {
                     <td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(p.s - p.g, p.s)}</td>
                     <td className="py-2 px-2 text-right tabular-nums">{p.toi ? Math.round(p.toi) : '—'}</td>
                     <td className="py-2 px-2 text-right tabular-nums">{p.gaa}</td>
+                    <td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: (p as any).idx !== null && (p as any).idx !== undefined ? svColor((p as any).idx * 100) : undefined }}>{(p as any).idx !== null && (p as any).idx !== undefined ? (p as any).idx.toFixed(2) : '—'}</td>
                   </tr>
                 );
               })}
-              {!selectedGames.length && <tr><td colSpan={7} className="py-4"><EmptyHint icon="🎯" title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
+              {!selectedGames.length && <tr><td colSpan={8} className="py-4"><EmptyHint icon="🎯" title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
             </tbody>
           </table>
         </div>
@@ -707,6 +714,7 @@ export default function PeriodPage() {
         goaliesLabel={goalieFilterActive ? selectedGoalies.map(p => p.name).join(' + ') : null}
         svVal={svVal}
         dsvVal={dsvVal}
+        quality={q.quality}
         tt={tt}
         statsByZone={m}
         rec={rec}
