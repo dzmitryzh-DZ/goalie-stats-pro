@@ -96,25 +96,3 @@ export async function downloadFile(diskPath: string): Promise<string | null> {
   if (!get.ok) throw new Error(`Ошибка скачивания: HTTP ${get.status}`);
   return get.text();
 }
-
-export async function deleteFile(diskPath: string): Promise<void> {
-  await api(`/resources?path=${encodeURIComponent(diskPath)}`, { method: 'DELETE' });
-}
-
-export interface CloudFile {
-  name: string;
-  path: string;
-  size: number;
-  modified: string;
-}
-
-// Список *.json в папке бэкапов
-export async function listCloudFiles(): Promise<CloudFile[]> {
-  const res = await api(`/resources?path=${encodeURIComponent(FOLDER)}&limit=200`);
-  const data = await res.json();
-  const items = data?._embedded?.items || [];
-  return items
-    .filter((i: any) => i.type === 'file' && i.name.endsWith('.json'))
-    .map((i: any) => ({ name: i.name, path: i.path, size: i.size, modified: i.modified }))
-    .sort((a: CloudFile, b: CloudFile) => b.modified.localeCompare(a.modified));
-}

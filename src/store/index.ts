@@ -487,7 +487,3 @@ export const useStore = create<Store>()(
 export const useActiveGame = () => useStore(state => {
   return state.games.find(g => g.id === state.activeId) || null;
 });
-
-export const useGoalieName = (id: string) => useStore(state => {
-  return state.goalies.find(p => p.id === id)?.name || '—';
-});
