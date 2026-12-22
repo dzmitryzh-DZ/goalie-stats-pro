@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useStore } from '../store';
 import { ZONES, PERIODS, STRENGTHS, TARGETS, PLAYS, STR_GRP_COLORS, STR_GRP_NAMES } from '../types';
 import type { Game } from '../types';
-import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName, goalieOfRecord } from '../utils/stats';
+import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName, zoneNameShort, goalieOfRecord } from '../utils/stats';
 import { useNavigate } from 'react-router-dom';
 import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 import SeasonReport from '../components/SeasonReport';
@@ -44,6 +44,15 @@ function recordParts(games: Game[], goalieIds: Set<string> | null) {
 
 const badgeStyle = (gf: number, ga: number): [string, string] =>
   gf > ga ? ['W', '#34d399'] : gf < ga ? ['L', '#f87171'] : ['T', '#8596b0'];
+
+// Пустое состояние: иконка + заголовок + подсказка
+const EmptyHint = ({ icon = '🏒', title, sub }: { icon?: string; title: string; sub?: string }) => (
+  <div className="py-8 flex flex-col items-center gap-1.5 text-center">
+    <span className="text-3xl opacity-80" aria-hidden="true">{icon}</span>
+    <span className="text-sm font-semibold text-ink">{title}</span>
+    {sub && <span className="text-xs text-mut">{sub}</span>}
+  </div>
+);
 
 // ── SVG sparkline по всем выбранным играм (1 точка — просто круг) ──
 function SeasonSpark({ pts }: { pts: { date: string; sv: number; shots: number; goals: number; opp: string }[] }) {
@@ -397,10 +406,10 @@ export default function PeriodPage() {
                   const a = c.s > 0 ? 0.08 + 0.22 * (c.s / maxS) : 0;
                   const isWorst = worstZone === z.id;
                   return (
-                    <tr key={z.id} className={`border-b border-line/50 fade-row ${z.tier === 'tot' ? 'text-mut' : ''}`} style={{ ['--i' as any]: ri, transition: 'opacity 0.15s' }}>
+                    <tr key={z.id} className={`border-b border-line/50 fade-row odd:bg-white/[0.02] ${z.tier === 'tot' ? 'text-mut' : ''}`} style={{ ['--i' as any]: ri, transition: 'opacity 0.15s' }}>
                       <td className="py-2 pr-3 font-medium whitespace-nowrap">
-                        <span className="inline-flex items-center gap-2 rounded-md px-1.5 py-0.5" style={{ boxShadow: isWorst ? `inset 0 0 0 2px ${ACCENT}` : 'none' }}>
-                          {z.id}. {z.name}
+                        <span className="inline-flex items-center gap-2 rounded-md px-1.5 py-0.5" style={{ boxShadow: isWorst ? `inset 0 0 0 2px ${ACCENT}` : 'none' }} title={z.name}>
+                          {z.id}. {zoneNameShort(z.id)}
                           {isWorst && <span className="w-1.5 h-1.5 rounded-full" style={{ background: ACCENT }} />}
                         </span>
                       </td>
@@ -546,7 +555,7 @@ export default function PeriodPage() {
                   </tr>
                 );
               })}
-              {!selectedGames.length && <tr><td colSpan={9} className="py-4 text-center text-mut text-sm">Select games above.</td></tr>}
+              {!selectedGames.length && <tr><td colSpan={9} className="py-4"><EmptyHint icon="🎯" title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
             </tbody>
           </table>
         </div>
@@ -583,7 +592,7 @@ export default function PeriodPage() {
                   </tr>
                 );
               })}
-              {!selectedGames.length && <tr><td colSpan={7} className="py-4 text-center text-mut text-sm">Select games above.</td></tr>}
+              {!selectedGames.length && <tr><td colSpan={7} className="py-4"><EmptyHint icon="🎯" title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
             </tbody>
           </table>
         </div>

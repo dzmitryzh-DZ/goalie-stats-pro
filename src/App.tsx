@@ -13,7 +13,7 @@ const todayISO = () => new Date().toISOString().slice(0, 10);
 
 // Общие классы тёмной темы
 const INPUT = 'bg-panel2/70 border border-line/20 rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-acc/40 focus:border-acc';
-const BTN_GHOST = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-line/20 text-mut hover:text-ink hover:bg-white/5 transition disabled:opacity-40';
+const BTN_GHOST = 'px-3 py-1.5 min-h-10 rounded-lg text-xs font-semibold border border-line/20 text-mut hover:text-ink hover:bg-white/5 transition disabled:opacity-40 inline-flex items-center justify-center gap-1.5';
 const BTN_ICON = 'px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition';
 const BTN_DANGER = 'px-1.5 py-1 rounded text-xs text-goal border border-goal/30 hover:bg-goal/10 transition';
 
@@ -169,7 +169,7 @@ export default function App() {
           <select
             value={activeSeasonId || ''}
             onChange={e => setActiveSeason(e.target.value)}
-            className="bg-panel2/70 border border-line/20 rounded-lg px-2 py-1.5 text-xs font-semibold text-ink focus:outline-none focus:border-acc max-w-[140px] truncate"
+            className="bg-panel2/70 border border-line/20 rounded-lg px-2 py-1.5 min-h-10 sm:min-h-0 text-xs font-semibold text-ink focus:outline-none focus:border-acc max-w-[140px] truncate"
             title="Active season"
             aria-label="Active season"
           >
@@ -177,7 +177,7 @@ export default function App() {
           </select>
         </div>
         {admin && <button onClick={() => setShowSeasonModal(true)} className={BTN_GHOST} title="Manage seasons & teams">⚙ <span className="hidden lg:inline">Seasons</span></button>}
-        <button onClick={toggleMirror} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap ${mirror ? 'bg-acc text-[#0a0f1c] border-transparent' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`} title="Mirror rink view">⇄ {mirror ? 'Left' : 'Right'}</button>
+        <button onClick={toggleMirror} className={`px-2.5 py-1.5 min-h-10 sm:min-h-0 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap ${mirror ? 'bg-acc text-[#0a0f1c] border-transparent' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`} title="Mirror rink view">⇄ {mirror ? 'Left' : 'Right'}</button>
         <button
           onClick={() => { lock(); location.reload(); }}
           className={BTN_GHOST}
@@ -186,7 +186,7 @@ export default function App() {
         >⏻ <span className="hidden lg:inline">Exit</span></button>
       </header>
 
-      <div className="max-w-7xl mx-auto p-3 space-y-3 page-wrap">
+      <div className="max-w-7xl mx-auto p-3 pb-16 sm:pb-3 space-y-3 page-wrap">
         {storageErr && (
           <div className="card border border-goal/40 bg-goal/10 px-3 py-2 text-xs font-semibold text-goal flex items-start gap-3" role="alert">
             <span>⚠ {storageErr}</span>
@@ -202,8 +202,8 @@ export default function App() {
             ))}
           </select>
           {admin && <button onClick={openEditModal} disabled={!activeId} className={BTN_GHOST} title="Edit date / opponent of the selected game">✎ Edit</button>}
-          {admin && <button onClick={openNewModal} className="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold transition">+ New</button>}
-          {admin && <button onClick={() => activeId && confirm('Delete this game?') && deleteGame(activeId)} className="btn-danger px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Delete</button>}
+          {admin && <button onClick={openNewModal} className="btn-primary px-3 py-2 min-h-10 sm:min-h-0 rounded-lg text-xs font-bold transition">+ New</button>}
+          {admin && <button onClick={() => activeId && confirm('Delete this game?') && deleteGame(activeId)} className="btn-danger px-3 py-2 min-h-10 sm:min-h-0 rounded-lg text-xs font-semibold border transition">Delete</button>}
         </div>
 
         {/* New Game Modal */}
@@ -257,8 +257,8 @@ export default function App() {
           <SeasonTeamModal onClose={() => setShowSeasonModal(false)} />
         )}
 
-        {/* Navigation Tabs */}
-        <nav className="flex gap-1 border-b border-line/10 overflow-x-auto">
+        {/* Navigation Tabs (desktop) */}
+        <nav className="hidden sm:flex gap-1 border-b border-line/10 overflow-x-auto">
           {[
             { to: '/', icon: '🏒', label: 'Game' },
             { to: '/period', icon: '📊', label: 'Season' },
@@ -292,6 +292,23 @@ export default function App() {
         {dataOpen && <div className="mt-2"><DataPanel /></div>}
       </div>
       )}
+
+      {/* Mobile bottom navigation (sm:hidden) */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-50 border-t border-line/15 bg-[#0a0f1c]/95 backdrop-blur-md flex pb-[env(safe-area-inset-bottom)]" aria-label="Navigation">
+        {[
+          { to: '/', icon: '🏒', label: 'Game' },
+          { to: '/period', icon: '📊', label: 'Season' },
+          { to: '/dashboard', icon: '🥅', label: 'Dash' },
+          { to: '/seasons', icon: '🏆', label: 'Seasons' },
+        ].map(tab => (
+          <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) =>
+            `flex-1 min-h-[52px] py-1.5 flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wide transition ${isActive ? 'text-acc bg-acc/10' : 'text-mut'}`
+          }>
+            <span className="text-base leading-none" aria-hidden="true">{tab.icon}</span>
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
 
       <footer className="text-center text-[11px] text-mut py-6 tracking-wide">
         {admin

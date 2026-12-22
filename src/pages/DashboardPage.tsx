@@ -181,13 +181,13 @@ export default function DashboardPage() {
       {/* Filter — пилюли, неактивные на 25% прозрачности */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className={MICRO}>Goalies Dashboard</span>
-        {activeSeasonName && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-acc/10 text-acc uppercase tracking-wider">🏆 {activeSeasonName}</span>}
+        {activeSeasonName && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-acc/10 text-acc uppercase tracking-wider">🏆 {activeSeasonName}</span>}
         <span className="flex-1" />
         {[{ id: '', name: 'All' }, ...goalies].map(p => (
           <button
             key={p.id}
             onClick={() => setFilterGoalie(p.id)}
-            className="text-[11px] uppercase tracking-[0.14em] font-semibold pb-1 border-b-2 transition-opacity"
+            className="text-[11px] uppercase tracking-[0.12em] font-semibold pb-1 border-b-2 transition-opacity"
             style={{
               opacity: filterGoalie === p.id ? 1 : 0.25,
               borderColor: filterGoalie === p.id ? ACCENT : 'transparent',
@@ -200,7 +200,11 @@ export default function DashboardPage() {
       </div>
 
       {empty && (
-        <div className="card p-10 text-center text-sm text-mut">No games recorded yet.<br />Add games on the Game tab to see the dashboard.</div>
+        <div className="card p-10 flex flex-col items-center gap-2 text-center">
+          <span className="text-4xl opacity-80" aria-hidden="true">🏒</span>
+          <span className="text-sm font-semibold text-ink">No games recorded yet</span>
+          <span className="text-xs text-mut">Add games on the Game tab to see the dashboard</span>
+        </div>
       )}
 
       {!empty && (
@@ -215,17 +219,33 @@ export default function DashboardPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       {(p as any).photo
-                        ? <img src={(p as any).photo} alt="" className="w-10 h-10 rounded-full object-cover bg-panel2 shrink-0" />
-                        : <span className="w-10 h-10 rounded-full bg-panel2 border border-line shrink-0" />}
+                        ? <img src={(p as any).photo} alt="" className="w-11 h-11 rounded-full object-cover bg-panel2 shrink-0 ring-1 ring-line/20" />
+                        : <span className="w-11 h-11 rounded-full bg-panel2 border border-line shrink-0" />}
                       <div className="min-w-0">
                         <div className="font-bold text-sm truncate">{p.name}</div>
-                        <div className={MICRO}>Record {p.w + p.l + p.t > 0 ? `${p.w}–${p.l}–${p.t}` : '—'}</div>
+                        {p.w + p.l + p.t > 0 ? (
+                          <div className="flex items-center gap-1 mt-1">
+                            {p.w > 0 && <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-ok/15 text-ok">{p.w} W</span>}
+                            {p.l > 0 && <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-goal/15 text-goal">{p.l} L</span>}
+                            {p.t > 0 && <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-panel2 text-mut">{p.t} T</span>}
+                          </div>
+                        ) : (
+                          <div className={MICRO + ' mt-1'}>Record —</div>
+                        )}
                       </div>
                     </div>
                     {svVal !== null && (
-                      <div className="text-right shrink-0">
-                        <div className="text-4xl font-black tabular-nums leading-none" style={{ color: svVal !== null ? svColor(svVal) : undefined }}>{svVal.toFixed(1)}</div>
-                        <div className={MICRO + ' mt-1'}>SV% · {p.s - p.g}/{p.s}</div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="relative w-14 h-14" title={`${p.s - p.g}/${p.s} saves · season`}>
+                          <div className="w-14 h-14 rounded-full" style={{ background: `conic-gradient(${svColor(svVal)} ${Math.min(100, svVal) * 3.6}deg, rgb(var(--panel2)) 0deg)` }} />
+                          <div className="absolute inset-[6px] rounded-full bg-card flex items-center justify-center border border-line/10">
+                            <span className="text-sm font-black tabular-nums" style={{ color: svColor(svVal) }}>{svVal.toFixed(0)}</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-2xl font-black tabular-nums leading-none" style={{ color: svColor(svVal) }}>{svVal.toFixed(1)}</div>
+                          <div className={MICRO + ' mt-1'}>SV% · {p.s - p.g}/{p.s}</div>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -243,6 +263,17 @@ export default function DashboardPage() {
                       </div>
                     ))}
                   </div>
+                  {sp && sp.pts.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-line/60 space-y-1">
+                      {sp.pts.slice(-3).reverse().map((pt, i) => (
+                        <div key={i} className="flex items-center gap-2 text-[11px]">
+                          <span className="text-mut tabular-nums w-12 shrink-0">{fmtDate(pt.date).slice(0, 5)}</span>
+                          <span className="truncate flex-1">{pt.opp || '—'}</span>
+                          <span className="font-bold tabular-nums" style={{ color: svColor(pt.sv!) }}>{pt.sv!.toFixed(1)}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -252,7 +283,7 @@ export default function DashboardPage() {
           <div className="card p-4">
             <div className="flex items-baseline gap-3 mb-3">
               <h3 className={MICRO}>Shots by zone</h3>
-              <span className="text-[10px] text-mut">danger zones 1–7 · SV% on heat · ring marks worst zone</span>
+              <span className="text-[11px] text-mut">danger zones 1–7 · SV% on heat · ring marks worst zone</span>
             </div>
             <div className="overflow-x-auto"><table className="w-full text-sm focus-cascade">
               <thead>
@@ -334,7 +365,7 @@ export default function DashboardPage() {
           <div className="card p-4">
             <div className="flex items-baseline gap-3 mb-3">
               <h3 className={MICRO}>Goals by period · season</h3>
-              <span className="text-[10px] text-mut">GA per period · under = saves/shots · green = none, warmer = more</span>
+              <span className="text-[11px] text-mut">GA per period · under = saves/shots · green = none, warmer = more</span>
             </div>
             <div className="divide-y divide-line/60">
               {periodPerf.map((row, ri) => {

@@ -73,3 +73,10 @@ export function normalizeTime(s: string | null | undefined): string | null {
 export function zoneName(id: number) {
   return ZONES.find(z => z.id === id)?.name || `Zone ${id}`;
 }
+
+// Короткие имена зон для таблиц (полное — в tooltip)
+const ZONE_SHORT: Record<number, string> = {
+  1: 'Left flank (far)', 2: 'Point (center)', 3: 'Slot', 4: 'Right flank (far)',
+  5: 'Left angle', 6: 'Crease / slot', 7: 'Right angle', 8: 'Middle', 9: 'Far', 10: 'Behind net',
+};
+export const zoneNameShort = (id: number) => ZONE_SHORT[id] || `Zone ${id}`;

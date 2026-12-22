@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useStore, useActiveGame } from '../store';
 import { ZONES, PERIODS, STRENGTHS, TARGETS, PLAYS, ZONE_PATHS, LABEL_POS, STR_GRP_COLORS } from '../types';
 import type { Event } from '../types';
-import { aggEvents, totals, selTotals, pct, zoneName, normalizeTime, gaa, fmtDate } from '../utils/stats';
+import { aggEvents, totals, selTotals, pct, zoneName, zoneNameShort, normalizeTime, gaa, fmtDate } from '../utils/stats';
 import { isAdmin } from '../utils/auth';
 import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 
@@ -409,7 +409,13 @@ export default function GamePage() {
                 </div>
               );
             })}
-            {!filteredEvents.length && <div className="text-mut text-xs text-center py-6">{goalieFilter ? 'No events for this goalie.' : 'No events yet. Click zones on the rink.'}</div>}
+            {!filteredEvents.length && (
+              <div className="py-8 flex flex-col items-center gap-1.5 text-center">
+                <span className="text-3xl opacity-80" aria-hidden="true">🥅</span>
+                <span className="text-sm font-semibold text-ink">{goalieFilter ? 'No events for this goalie' : 'No events yet'}</span>
+                <span className="text-xs text-mut">Click zones on the rink to record saves and goals</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -441,10 +447,10 @@ export default function GamePage() {
                   const a = c.s > 0 ? 0.10 + 0.24 * (c.s / maxS) : 0;
                   const isWorst = worstZone === z.id;
                   return (
-                    <tr key={z.id} className={`border-b border-line/10 fade-row ${z.tier === 'tot' ? 'text-mut' : ''}`} style={{ ['--i' as any]: ri, transition: 'opacity 0.15s' }}>
+                    <tr key={z.id} className={`border-b border-line/10 fade-row odd:bg-white/[0.02] ${z.tier === 'tot' ? 'text-mut' : ''}`} style={{ ['--i' as any]: ri, transition: 'opacity 0.15s' }}>
                       <td className="py-2 pr-3 font-medium whitespace-nowrap">
-                        <span className="inline-flex items-center gap-2 rounded-md px-1.5 py-0.5" style={{ boxShadow: isWorst ? `inset 0 0 0 2px ${ACCENT}` : 'none' }}>
-                          {z.id}. {z.name}
+                        <span className="inline-flex items-center gap-2 rounded-md px-1.5 py-0.5" style={{ boxShadow: isWorst ? `inset 0 0 0 2px ${ACCENT}` : 'none' }} title={z.name}>
+                          {z.id}. {zoneNameShort(z.id)}
                           {isWorst && <span className="w-1.5 h-1.5 rounded-full" style={{ background: ACCENT }} />}
                         </span>
                       </td>
