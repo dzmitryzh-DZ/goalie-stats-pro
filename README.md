@@ -48,13 +48,24 @@ npm run deploy   # build + force-push dist в ветку gh-pages
 Публикация занимает ~1 минуту после пуша. Для пуша нужен доступ к репозиторию
 (credential helper, SSH-ключ или токен; `REPO_URL=... npm run deploy` для другого remote).
 
+## 🧪 Тесты
+
+```bash
+npm test   # esbuild собирает tests/logic.test.ts → node --test (встроенный раннер)
+```
+
+Покрыта чистая логика: `gaa`, `goalieOfRecord`, `normalizeTime`, агрегация зон,
+границы `svColor` и операции store (`mergeData`, `addGoalie`, `deleteGoalie`, `setActiveSeason`).
+`npm run build` и `npm test` также гоняются в GitHub Actions (`.github/workflows/ci.yml`) на каждый push.
+
 ## 🗂 Структура проекта
 
 ```
 src/
 ├── components/
 │   ├── DataPanel.tsx   # Экспорт/импорт + синхронизация с Яндекс.Диском
-│   └── LockScreen.tsx  # Экран ввода пароля
+│   ├── LockScreen.tsx  # Экран ввода пароля
+│   └── SeasonReport.tsx # Печатный отчёт вкладки Season
 ├── pages/
 │   ├── GamePage.tsx      # Матч: схема поля, лог событий, статистика
 │   ├── PeriodPage.tsx    # Сезон: агрегаты, отчёт/PDF
@@ -64,6 +75,7 @@ src/
 │   └── index.ts        # Zustand store + persist + миграции
 ├── utils/
 │   ├── stats.ts        # Агрегация, форматирование
+│   ├── colors.ts       # Единая палитра и шкала SV%
 │   ├── yndx.ts         # Яндекс.Диск REST API
 │   ├── crypto.ts       # AES-256-GCM шифрование облачного файла
 │   └── auth.ts         # Пароль сайта (SHA-256)
@@ -71,6 +83,8 @@ src/
 ├── App.tsx             # Шапка, навигация, выбор игры, модалки
 ├── main.tsx            # Точка входа + автозагрузка с Яндекс.Диска
 └── index.css           # Дизайн-токены (CSS-переменные), Tailwind
+tests/
+└── logic.test.ts       # Тесты чистой логики (node:test)
 ```
 
 ## 💾 Хранение данных
