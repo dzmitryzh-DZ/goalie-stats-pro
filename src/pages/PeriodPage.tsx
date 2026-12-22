@@ -87,10 +87,14 @@ export default function PeriodPage() {
     [games, activeSeasonId]
   );
 
-  // Date range state
+  // Date range: ручные правки привязаны к сезону; при смене сезона в шапке
+  // диапазон автоматически берётся по границам нового сезона (раньше оставался старый).
   const sortedGames = useMemo(() => [...seasonGames].sort((a, b) => a.date < b.date ? -1 : 1), [seasonGames]);
-  const [dateFrom, setDateFrom] = useState(sortedGames[0]?.date || '');
-  const [dateTo, setDateTo] = useState(sortedGames[sortedGames.length - 1]?.date || '');
+  const [rangeEdit, setRangeEdit] = useState<{ seasonId: string | null; from: string; to: string } | null>(null);
+  const dateFrom = rangeEdit && rangeEdit.seasonId === activeSeasonId ? rangeEdit.from : (sortedGames[0]?.date || '');
+  const dateTo = rangeEdit && rangeEdit.seasonId === activeSeasonId ? rangeEdit.to : (sortedGames[sortedGames.length - 1]?.date || '');
+  const setDateFrom = (v: string) => setRangeEdit({ seasonId: activeSeasonId, from: v, to: dateTo });
+  const setDateTo = (v: string) => setRangeEdit({ seasonId: activeSeasonId, from: dateFrom, to: v });
   // Отмечено всё по умолчанию; в state храним только снятые галочки.
   // Раньше состояние дописывалось прямо в рендере (мутация объекта состояния).
   const [unchecked, setUnchecked] = useState<Record<string, boolean>>({});
