@@ -158,27 +158,32 @@ export default function App() {
         <div className="flex-1" />
         {login && (
           <span
-            className={`text-[10px] font-bold uppercase tracking-[0.14em] px-2 py-1 rounded-full ${admin ? 'bg-ok/15 text-ok' : 'bg-acc/15 text-acc'}`}
+            className={`text-[11px] font-bold uppercase tracking-[0.12em] px-2 py-1 rounded-full whitespace-nowrap ${admin ? 'bg-ok/15 text-ok' : 'bg-acc/15 text-acc'}`}
             title={admin ? 'Administrator — full access' : 'Read-only access'}
           >
             {admin ? `🛡 ${login}` : `👁 ${login} · View only`}
           </span>
         )}
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-mut hidden md:inline">Season</span>
+          <select
+            value={activeSeasonId || ''}
+            onChange={e => setActiveSeason(e.target.value)}
+            className="bg-panel2/70 border border-line/20 rounded-lg px-2 py-1.5 text-xs font-semibold text-ink focus:outline-none focus:border-acc max-w-[140px] truncate"
+            title="Active season"
+            aria-label="Active season"
+          >
+            {seasons.map(s => <option key={s.id} value={s.id}>🏆 {s.name}</option>)}
+          </select>
+        </div>
+        {admin && <button onClick={() => setShowSeasonModal(true)} className={BTN_GHOST} title="Manage seasons & teams">⚙ <span className="hidden lg:inline">Seasons</span></button>}
+        <button onClick={toggleMirror} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap ${mirror ? 'bg-acc text-[#0a0f1c] border-transparent' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`} title="Mirror rink view">⇄ {mirror ? 'Left' : 'Right'}</button>
         <button
           onClick={() => { lock(); location.reload(); }}
           className={BTN_GHOST}
           title="Sign out"
-        >⏻</button>
-        <select
-          value={activeSeasonId || ''}
-          onChange={e => setActiveSeason(e.target.value)}
-          className="bg-panel2/70 border border-line/20 rounded-lg px-2 py-1 text-[11px] font-semibold text-ink focus:outline-none focus:border-acc max-w-[140px] truncate"
-          title="Active season"
-        >
-          {seasons.map(s => <option key={s.id} value={s.id}>🏆 {s.name}</option>)}
-        </select>
-        {admin && <button onClick={() => setShowSeasonModal(true)} className={BTN_GHOST} title="Manage seasons & teams">⚙</button>}
-        <button onClick={toggleMirror} className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${mirror ? 'bg-acc text-[#0a0f1c] border-transparent' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`}>⇄ {mirror ? 'Left' : 'Right'}</button>
+          aria-label="Sign out"
+        >⏻ <span className="hidden lg:inline">Exit</span></button>
       </header>
 
       <div className="max-w-7xl mx-auto p-3 space-y-3 page-wrap">
@@ -190,7 +195,7 @@ export default function App() {
         )}
         {/* Game Selector Bar */}
         <div className="card px-3 py-2 flex flex-wrap gap-2 items-center">
-          <label className="text-[10px] uppercase tracking-[0.14em] font-semibold text-mut">Game{activeSeason ? ` · ${activeSeason.name}` : ''}</label>
+          <label className="text-[11px] uppercase tracking-[0.12em] font-semibold text-mut">Game</label>
           <select value={activeId || ''} onChange={e => setActiveGame(e.target.value)} className="flex-1 min-w-[180px] bg-panel2/70 border border-line/20 rounded-lg px-2 py-1.5 text-sm text-ink focus:outline-none focus:border-acc">
             {sortedGames.map(g => (
               <option key={g.id} value={g.id}>{fmtDate(g.date)}{g.opponent ? ` · ${g.opponent}` : ''}{g.result ? ` · ${g.result.gf}:${g.result.ga}` : ''}</option>
@@ -208,11 +213,11 @@ export default function App() {
               <h2 className="text-base font-bold">New Game{activeSeason ? ` · ${activeSeason.name}` : ''}</h2>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-semibold text-mut mb-1">Match date</label>
+                  <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-mut mb-1">Match date</label>
                   <input type="date" value={newDate} onChange={e => setNewDate(e.target.value)} className={`w-full ${INPUT}`} autoFocus />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-semibold text-mut mb-1">Opponent</label>
+                  <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-mut mb-1">Opponent</label>
                   <input type="text" value={newOpp} onChange={e => setNewOpp(e.target.value)} placeholder="e.g. TOR, CSKA, Dynamo Mn..." onKeyDown={e => { if (e.key === 'Enter') confirmNewGame(); }} className={`w-full ${INPUT}`} />
                 </div>
               </div>
@@ -231,11 +236,11 @@ export default function App() {
               <h2 className="text-base font-bold">✎ Edit Game Info</h2>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-semibold text-mut mb-1">Match date</label>
+                  <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-mut mb-1">Match date</label>
                   <input type="date" value={editDate} onChange={e => setEditDate(e.target.value)} className={`w-full ${INPUT}`} autoFocus />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-semibold text-mut mb-1">Opponent</label>
+                  <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-mut mb-1">Opponent</label>
                   <input type="text" value={editOpp} onChange={e => setEditOpp(e.target.value)} placeholder="e.g. TOR, CSKA, Dynamo Mn..." onKeyDown={e => { if (e.key === 'Enter') confirmEditGame(); }} className={`w-full ${INPUT}`} />
                 </div>
               </div>
@@ -255,14 +260,14 @@ export default function App() {
         {/* Navigation Tabs */}
         <nav className="flex gap-1 border-b border-line/10 overflow-x-auto">
           {[
-            { to: '/', label: 'Game' },
-            { to: '/period', label: 'Season' },
-            { to: '/dashboard', label: 'Dashboard' },
-            { to: '/seasons', label: 'Seasons' },
+            { to: '/', icon: '🏒', label: 'Game' },
+            { to: '/period', icon: '📊', label: 'Season' },
+            { to: '/dashboard', icon: '🥅', label: 'Dashboard' },
+            { to: '/seasons', icon: '🏆', label: 'All seasons' },
           ].map(tab => (
             <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) =>
-              `px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] border-b-2 -mb-px transition whitespace-nowrap ${isActive ? 'text-acc border-acc' : 'text-mut border-transparent hover:text-ink'}`
-            }>{tab.label}</NavLink>
+              `px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] border-b-2 -mb-px transition whitespace-nowrap ${isActive ? 'text-acc border-acc' : 'text-mut border-transparent hover:text-ink hover:border-line/30'}`
+            }><span className="mr-1.5" aria-hidden="true">{tab.icon}</span>{tab.label}</NavLink>
           ))}
         </nav>
 
@@ -280,15 +285,15 @@ export default function App() {
       {/* Collapsible Data Panel — только администратор */}
       {admin && (
       <div className="max-w-7xl mx-auto px-3 pb-3 data-panel-wrap">
-        <button onClick={() => setDataOpen(!dataOpen)} className="w-full card px-3 py-2 flex items-center justify-between text-[10px] uppercase tracking-[0.14em] font-semibold text-mut hover:text-ink transition">
+        <button onClick={() => setDataOpen(!dataOpen)} className="w-full card px-3 py-2 flex items-center justify-between text-[11px] uppercase tracking-[0.12em] font-semibold text-mut hover:text-ink transition">
           <span>Data Management</span>
-          <span className="text-[10px]">{dataOpen ? '▲' : '▼'}</span>
+          <span className="text-[11px]">{dataOpen ? '▲' : '▼'}</span>
         </button>
         {dataOpen && <div className="mt-2"><DataPanel /></div>}
       </div>
       )}
 
-      <footer className="text-center text-[10px] text-mut/70 py-6 tracking-wide">
+      <footer className="text-center text-[11px] text-mut py-6 tracking-wide">
         {admin
           ? 'Goalie Stats Pro · Auto-saved in browser · Drop .json to import'
           : 'Goalie Stats Pro · Read-only mode'}
@@ -336,7 +341,7 @@ function SeasonTeamModal({ onClose }: { onClose: () => void }) {
         <div className="grid md:grid-cols-2 gap-5">
           {/* Seasons */}
           <div className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-mut">🏆 Seasons</h3>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">🏆 Seasons</h3>
             <div className="space-y-2">
               {seasons.map(s => {
                 const cnt = seasonGamesCount(s.id);
@@ -373,7 +378,7 @@ function SeasonTeamModal({ onClose }: { onClose: () => void }) {
               })}
             </div>
             <div className="border border-dashed border-line/25 rounded-xl p-2 space-y-2">
-              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-mut">+ New season</div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">+ New season</div>
               <div className="flex gap-2">
                 <input
                   value={newSeasonName}
@@ -399,7 +404,7 @@ function SeasonTeamModal({ onClose }: { onClose: () => void }) {
 
           {/* Teams */}
           <div className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-mut">🛡 Teams</h3>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">🛡 Teams</h3>
             <div className="space-y-2">
               {teams.map(t => {
                 const usedBy = seasons.filter(s => s.teamId === t.id).length;
@@ -439,7 +444,7 @@ function SeasonTeamModal({ onClose }: { onClose: () => void }) {
               {!teams.length && <div className="text-xs text-mut border border-dashed border-line/25 rounded-xl p-3 text-center">No teams yet</div>}
             </div>
             <div className="border border-dashed border-line/25 rounded-xl p-2 space-y-2">
-              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-mut">+ New team</div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">+ New team</div>
               <div className="flex gap-2">
                 <input
                   value={newTeamName}

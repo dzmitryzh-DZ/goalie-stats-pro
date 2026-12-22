@@ -6,7 +6,7 @@ import { getSessionPassword } from '../utils/auth';
 import type { AppState } from '../types';
 
 const BTN = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-line/20 text-mut hover:text-ink hover:bg-white/5 transition disabled:opacity-50';
-const MICRO = 'text-[10px] uppercase tracking-[0.14em] text-mut font-semibold';
+const MICRO = 'text-[11px] uppercase tracking-[0.12em] text-mut font-semibold';
 
 export default function DataPanel() {
   const importData = useStore(s => s.importData);
@@ -225,7 +225,7 @@ export default function DataPanel() {
         <button onClick={() => handleImportClick('merge')} className={BTN} title="Добавить игры из файла, вратари объединяются по имени">
           🔀 Импорт (объединить)
         </button>
-        <span className="text-[10px] text-mut/70 ml-auto">можно просто перетащить .json на страницу</span>
+        <span className="text-[11px] text-mut ml-auto">можно просто перетащить .json на страницу</span>
         <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={handleFileChange} />
       </div>
 
@@ -274,7 +274,7 @@ export default function DataPanel() {
                 Автобэкап
               </label>
               {syncNote && (
-                <span className={`text-[10px] font-semibold ${syncNote.kind === 'err' ? 'text-goal' : syncNote.kind === 'ok' ? 'text-ok' : 'text-mut'}`}>
+                <span className={`text-[11px] font-semibold ${syncNote.kind === 'err' ? 'text-goal' : syncNote.kind === 'ok' ? 'text-ok' : 'text-mut'}`}>
                   {syncNote.text}
                 </span>
               )}
@@ -285,12 +285,12 @@ export default function DataPanel() {
           )}
         </div>
         {!token && (
-          <div className="text-[10px] text-mut/70">Токен: yandex.ru/dev → «Полигон Яндекс.Диска» → OAuth-токен с правом cloud:disk. Хранится только в этом браузере.</div>
+          <div className="text-[11px] text-mut">Токен: yandex.ru/dev → «Полигон Яндекс.Диска» → OAuth-токен с правом cloud:disk. Хранится только в этом браузере.</div>
         )}
       </div>
 
       {msg && <div className="text-xs font-semibold text-acc animate-in fade-in">{msg}</div>}
-      <div className="text-[10px] text-mut/70">
+      <div className="text-[11px] text-mut">
         Локальные данные: <span className={storageKb > 3500 ? 'text-goal font-bold' : ''}>{storageKb} КБ</span> из ~5 МБ лимита браузера
         {storageKb > 3500 ? ' — лимит близко, сделайте экспорт и очистите старые фото/сезоны' : ''}
       </div>

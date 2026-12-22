@@ -2,7 +2,7 @@
 // Раньше svColor была скопирована в 4 файла и уже разошлась (SeasonsPage),
 // поэтому все цвета статистики живут здесь.
 
-// Коралл — интерактив и худшая зона
+// Коралл — интерактив и худшая зона (совпадает с токеном --acc из index.css)
 export const ACCENT = 'rgb(255,130,100)';
 export const INK = '#e8eef8';
 
@@ -24,4 +24,4 @@ export const gaColor = (n: number) =>
   '#f87171';
 
 // Микро-подпись над числом / заголовком блока
-export const MICRO = 'text-[10px] uppercase tracking-[0.14em] text-mut font-semibold';
+export const MICRO = 'text-[11px] uppercase tracking-[0.12em] text-mut font-semibold';

@@ -184,7 +184,7 @@ export default function SeasonsPage() {
                   <div className="text-3xl font-black tabular-nums leading-none" style={{ color: svColor(v) }}>{v.toFixed(1)}</div>
                   <div className={MICRO + ' mt-1.5'}>SV% · {r.s - r.g}/{r.s}</div>
                   <div className="text-xs font-bold mt-2 truncate">🏆 {r.seasonName}</div>
-                  <div className="text-[10px] text-mut tabular-nums">
+                  <div className="text-[11px] text-mut tabular-nums">
                     {r.teamName || '—'} · {r.games} game{r.games === 1 ? '' : 's'}
                     {r.firstDate ? ` · since ${fmtDate(r.firstDate)}` : ''}
                   </div>
@@ -197,7 +197,7 @@ export default function SeasonsPage() {
           <div className="card p-4">
             <div className="flex items-baseline gap-3 mb-3">
               <h3 className={MICRO}>Season by season · {filterName}</h3>
-              <span className="text-[10px] text-mut">all values for selected goalie(s) · ring = best season</span>
+              <span className="text-[11px] text-mut">all values for selected goalie(s) · ring = best season</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm focus-cascade">

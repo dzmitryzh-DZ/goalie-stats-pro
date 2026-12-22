@@ -351,7 +351,7 @@ export default function PeriodPage() {
             </button>
           )}
           {goalieFilterActive && (
-            <span className="text-[10px] font-semibold" style={{ color: ACCENT }}>
+            <span className="text-[11px] font-semibold" style={{ color: ACCENT }}>
               stats for {selectedGoalies.map(p => p.name).join(' + ')}
             </span>
           )}
@@ -364,7 +364,7 @@ export default function PeriodPage() {
           <div key={label} className="card p-4 fade-row" style={{ ['--i' as any]: i }}>
             <div className="text-2xl font-black tabular-nums leading-none" style={{ color: color || INK }}>{value}</div>
             <div className={MICRO + ' mt-1.5'}>{label}</div>
-            {label === 'Record' && rec.parts.length > 0 && <div className="text-[10px] text-mut mt-1 tabular-nums">{rec.parts.join(' · ')}</div>}
+            {label === 'Record' && rec.parts.length > 0 && <div className="text-[11px] text-mut mt-1 tabular-nums">{rec.parts.join(' · ')}</div>}
           </div>
         ))}
       </div>
@@ -373,7 +373,7 @@ export default function PeriodPage() {
       <div className="card p-4">
         <div className="flex items-baseline gap-3 mb-3">
           <h3 className={MICRO}>Shots by zone · sum over {gamesWithEvents} game(s)</h3>
-          <span className="text-[10px] text-mut">SV% on heat · ring marks worst zone</span>
+          <span className="text-[11px] text-mut">SV% on heat · ring marks worst zone</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm focus-cascade">
@@ -452,7 +452,7 @@ export default function PeriodPage() {
         <div className="card p-4">
           <div className="flex items-baseline gap-3 mb-3">
             <h3 className={MICRO}>SV% by game · all {selectedGames.length} selected</h3>
-            <span className="text-[10px] text-mut">dot color = save quality · dashed line = average</span>
+            <span className="text-[11px] text-mut">dot color = save quality · dashed line = average</span>
           </div>
           <div className="divide-y divide-line/60">
             {sparkRows.map((row, ri) => (
@@ -485,7 +485,7 @@ export default function PeriodPage() {
           <div key={label as string} className="card p-4 fade-row" style={{ ['--i' as any]: i + 2 }}>
             <div className={MICRO}>{label}</div>
             <div className="text-sm font-bold mt-1.5 truncate" style={{ color: color || INK }}>{value}</div>
-            <div className="text-[10px] text-mut mt-1 tabular-nums">{sub}</div>
+            <div className="text-[11px] text-mut mt-1 tabular-nums">{sub}</div>
           </div>
         ))}
       </div>
@@ -494,7 +494,7 @@ export default function PeriodPage() {
       <div className="card p-4">
         <div className="flex items-baseline gap-3 mb-3">
           <h3 className={MICRO}>Per-game stats</h3>
-          <span className="text-[10px] text-mut">{selectedGames.length} game(s) · click row to open</span>
+          <span className="text-[11px] text-mut">{selectedGames.length} game(s) · click row to open</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm focus-cascade">

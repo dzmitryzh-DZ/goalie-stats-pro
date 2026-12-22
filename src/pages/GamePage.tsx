@@ -270,26 +270,26 @@ export default function GamePage() {
             <option value="">all goalies</option>
             {goalies.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          {goalieFilter && <span className="text-[10px] font-semibold" style={{ color: ACCENT }}>Showing {filteredEvents.length} of {game.events.length} events</span>}
-          {admin && <span className="text-[10px] text-mut/70 ml-auto hidden lg:inline">Z1–7 danger · Z8–10 total · <kbd className="bg-panel2 px-1 rounded">Z</kbd> mode · <kbd className="bg-panel2 px-1 rounded">Esc</kbd> exit edit</span>}
+          {goalieFilter && <span className="text-[11px] font-semibold" style={{ color: ACCENT }}>Showing {filteredEvents.length} of {game.events.length} events</span>}
+          {admin && <span className="text-[11px] text-mut ml-auto hidden lg:inline">Z1–7 danger · Z8–10 total · <kbd className="bg-panel2 px-1 rounded">Z</kbd> mode · <kbd className="bg-panel2 px-1 rounded">Esc</kbd> exit edit</span>}
         </div>
 
         {/* Goal attributes panel */}
         {admin && mode === 'goal' && (
           <div className="bg-panel2/40 border border-dashed border-line/20 rounded-xl p-2.5 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
-            <div className="text-[10px] uppercase tracking-[0.14em] text-mut font-semibold">Strength</div>
+            <div className="text-[11px] uppercase tracking-[0.12em] text-mut font-semibold">Strength</div>
             <div className="flex flex-wrap gap-1">
               {STRENGTHS.map(s => (
                 <button key={s.id} onClick={() => setSelStr(s.id)} className={`px-2 py-0.5 rounded text-[11px] font-bold border-2 transition ${selStr === s.id ? 'border-white shadow-sm' : 'border-transparent opacity-80 hover:opacity-100'}`} style={{ background: STR_GRP_COLORS[s.grp], color: '#111' }}>{s.id}</button>
               ))}
             </div>
-            <div className="text-[10px] uppercase tracking-[0.14em] text-mut font-semibold mt-1">Target</div>
+            <div className="text-[11px] uppercase tracking-[0.12em] text-mut font-semibold mt-1">Target</div>
             <div className="flex flex-wrap gap-1">
               {TARGETS.map(t => (
                 <button key={t} onClick={() => setSelTgt(t)} className={`px-2 py-0.5 rounded text-[11px] font-bold border-2 bg-panel2 text-ink transition ${selTgt === t ? 'border-acc shadow-sm' : 'border-transparent opacity-80 hover:opacity-100'}`}>{t}</button>
               ))}
             </div>
-            <div className="text-[10px] uppercase tracking-[0.14em] text-mut font-semibold mt-1">Play (multi-select)</div>
+            <div className="text-[11px] uppercase tracking-[0.12em] text-mut font-semibold mt-1">Play (multi-select)</div>
             <div className="flex flex-wrap gap-1">
               {PLAYS.map(p => {
                 const on = selPlay.includes(p);
@@ -418,7 +418,7 @@ export default function GamePage() {
       <div className="card p-4">
         <div className="flex items-baseline gap-3 mb-3">
           <h3 className={MICRO}>Zone stats · this game</h3>
-          <span className="text-[10px] text-mut">SV% on heat · ring marks worst zone</span>
+          <span className="text-[11px] text-mut">SV% on heat · ring marks worst zone</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm focus-cascade">
@@ -486,7 +486,7 @@ export default function GamePage() {
         <div className="card p-4">
           <div className="flex items-baseline gap-3 mb-3">
             <h3 className={MICRO}>SV% by period · this game</h3>
-            <span className="text-[10px] text-mut">dot color = save quality · dashed line = average</span>
+            <span className="text-[11px] text-mut">dot color = save quality · dashed line = average</span>
           </div>
           <div className="divide-y divide-line/10">
             {periodRows.map((row, ri) => (
@@ -547,7 +547,7 @@ export default function GamePage() {
             {game.result ? `${game.result.gf}:${game.result.ga}${game.result.dec ? ` · ${game.result.dec}` : ''}` : <span className="text-mut">—</span>}
           </span>
         )}
-        <span className="text-[10px] text-mut ml-auto">{fmtDate(game.date)}{game.opponent ? ` · vs ${game.opponent}` : ''}</span>
+        <span className="text-[11px] text-mut ml-auto">{fmtDate(game.date)}{game.opponent ? ` · vs ${game.opponent}` : ''}</span>
       </div>
     </div>
   );

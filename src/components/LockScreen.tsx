@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { checkCredentials } from '../utils/auth';
+import { useStore } from '../store';
 
 export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const logo = useStore(s => s.teams.find(t => t.logo)?.logo || s.media?.teamLogo || null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +36,7 @@ export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
         className="w-full max-w-sm bg-panel2/70 rounded-2xl shadow-lg border border-line/20 p-8"
       >
         <div className="flex items-center gap-3 mb-1">
+          {logo && <img src={logo} alt="Team" className="w-9 h-9 rounded-lg bg-white/90 p-0.5 object-contain" />}
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="2" y="7" width="20" height="13" rx="2" stroke="rgb(var(--acc))" strokeWidth="1.6" />
             <path d="M8 7V5a4 4 0 0 1 8 0v2" stroke="rgb(var(--acc))" strokeWidth="1.6" />
@@ -42,7 +45,7 @@ export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           <h1 className="text-xl font-bold text-ink">Goalie Stats Pro</h1>
         </div>
         <p className="text-sm text-mut mb-2">Доступ ограничен. Войдите по логину и паролю.</p>
-        <p className="text-xs text-mut/70 mb-6">Администратор — полный доступ, зритель — только просмотр.</p>
+        <p className="text-xs text-mut mb-6">Администратор — полный доступ, зритель — только просмотр.</p>
 
         <label className="block text-sm font-medium text-ink mb-1" htmlFor="lock-login">
           Логин
