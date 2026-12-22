@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useStore } from '../store';
 import { ZONES, PERIODS, STRENGTHS, TARGETS, PLAYS, STR_GRP_COLORS, STR_GRP_NAMES } from '../types';
 import type { Game } from '../types';
-import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName } from '../utils/stats';
+import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName, goalieOfRecord } from '../utils/stats';
 import { useNavigate } from 'react-router-dom';
 import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
 
@@ -20,12 +20,16 @@ function aggGames(games: Game[]): Record<number, { s: number; g: number }> {
   return m;
 }
 
-// Record W-L (decision types as sub-line)
-function recordParts(games: Game[]) {
+// Record W-L (decision types as sub-line).
+// goalieIds = null — все вратари (командный record); иначе решение игры
+// засчитывается, только если его заработал один из выбранных вратарей
+// (goalieOfRecord), а не любой играющий.
+function recordParts(games: Game[], goalieIds: Set<string> | null) {
   let w = 0, l = 0, t = 0;
   const by: Record<string, { w: number; l: number }> = {};
   games.forEach(g => {
     if (!g.result) return;
+    if (goalieIds && !goalieIds.has(goalieOfRecord(g) || '')) return;
     const gf = +g.result.gf || 0, ga = +g.result.ga || 0;
     if (gf === ga) { t++; return; }
     const dec = g.result.dec || 'REG';
@@ -127,7 +131,10 @@ export default function PeriodPage() {
 
   const svVal = tt.s > 0 ? 100 * (tt.s - tt.g) / tt.s : null;
   const dsvVal = st.s > 0 ? 100 * (st.s - st.g) / st.s : null;
-  const rec = recordParts(selectedGames);
+  const rec = recordParts(selectedGames, goalieFilterActive ? new Set(selectedGoalies.map(p => p.id)) : null);
+  // «Игры» считаем по играм, где у выбранных вратарей есть события — как в
+  // таблице By goalie; пустые отмеченные игры не раздувают KPI.
+  const gamesWithEvents = useMemo(() => statGames.filter(g => g.events.length > 0).length, [statGames]);
 
   // Goalie summary — только выбранные вратари
   const goalieStats = useMemo(() => {
@@ -289,7 +296,7 @@ export default function PeriodPage() {
   };
 
   const kpis: [string, string | number, string | undefined][] = [
-    ['Games', selectedGames.length, undefined],
+    ['Games', gamesWithEvents, undefined],
     ['Shots', tt.s, undefined],
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
@@ -364,7 +371,7 @@ export default function PeriodPage() {
       {/* Heat zone table — агрегат по зонам */}
       <div className="card p-4">
         <div className="flex items-baseline gap-3 mb-3">
-          <h3 className={MICRO}>Shots by zone · sum over {selectedGames.length} game(s)</h3>
+          <h3 className={MICRO}>Shots by zone · sum over {gamesWithEvents} game(s)</h3>
           <span className="text-[10px] text-mut">SV% on heat · ring marks worst zone</span>
         </div>
         <div className="overflow-x-auto">
@@ -687,7 +694,7 @@ export default function PeriodPage() {
           <div>
             <div className="text-xl font-black tracking-tight">GOALIE STATS PRO — SEASON REPORT</div>
             <div className="text-[10px] text-neutral-600 mt-0.5">
-              Season: {activeSeason?.name || '—'}{seasonTeam ? ` · Team: ${seasonTeam.name}` : ''} · Period: {dateFrom || 'start'} — {dateTo || 'now'} · {selectedGames.length} game(s){goalieFilterActive ? ` · Goalies: ${selectedGoalies.map(p => p.name).join(' + ')}` : ''} · Generated {new Date().toLocaleDateString('ru-RU')}
+              Season: {activeSeason?.name || '—'}{seasonTeam ? ` · Team: ${seasonTeam.name}` : ''} · Period: {dateFrom || 'start'} — {dateTo || 'now'} · {gamesWithEvents} game(s){goalieFilterActive ? ` · Goalies: ${selectedGoalies.map(p => p.name).join(' + ')}` : ''} · Generated {new Date().toLocaleDateString('ru-RU')}
             </div>
           </div>
           <div className="flex-1" />
@@ -704,7 +711,7 @@ export default function PeriodPage() {
             <tbody>
               <tr className="border-y border-neutral-400">
                 {[
-                  ['Games', selectedGames.length, undefined], ['Shots', tt.s, undefined], ['Saves', tt.s - tt.g, undefined],
+                  ['Games', gamesWithEvents, undefined], ['Shots', tt.s, undefined], ['Saves', tt.s - tt.g, undefined],
                   ['GA', tt.g, tt.g ? '#f87171' : undefined],
                   ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) + '%' : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
                   ['Record', rec.hasResults ? `${rec.w}–${rec.l}${rec.t ? `–${rec.t}` : ''}` : '—', undefined],
