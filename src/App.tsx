@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { Routes, Route, NavLink } from 'react-router-dom';
-import { useStore, currentSeasonName } from './store';
+import { useStore, currentSeasonName, STORAGE_ERROR_EVENT } from './store';
 import GamePage from './pages/GamePage';
 import PeriodPage from './pages/PeriodPage';
 import DashboardPage from './pages/DashboardPage';
@@ -67,6 +67,19 @@ export default function App() {
   const activeSeasonId = useStore(s => s.activeSeasonId);
   const setActiveSeason = useStore(s => s.setActiveSeason);
   const [dataOpen, setDataOpen] = useState(false);
+  const [storageErr, setStorageErr] = useState<string | null>(null);
+  // Переполнение localStorage (лимит ~5 МБ) — раньше ошибка терялась молча,
+  // и данные переставали сохраняться без предупреждения.
+  useEffect(() => {
+    const onErr = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      setStorageErr(detail === 'quota'
+        ? 'Хранилище браузера переполнено (~5 МБ) — последние изменения НЕ сохранены. Скачайте бэкап и удалите лишние фото вратарей или старые игры.'
+        : `Не удалось сохранить данные в браузере: ${detail}`);
+    };
+    window.addEventListener(STORAGE_ERROR_EVENT, onErr);
+    return () => window.removeEventListener(STORAGE_ERROR_EVENT, onErr);
+  }, []);
   const [showSeasonModal, setShowSeasonModal] = useState(false);
   const admin = isAdmin(); // viewer — только просмотр, все элементы редактирования скрыты
   const login = getLogin();
@@ -169,6 +182,12 @@ export default function App() {
       </header>
 
       <div className="max-w-7xl mx-auto p-3 space-y-3 page-wrap">
+        {storageErr && (
+          <div className="card border border-goal/40 bg-goal/10 px-3 py-2 text-xs font-semibold text-goal flex items-start gap-3" role="alert">
+            <span>⚠ {storageErr}</span>
+            <button onClick={() => setStorageErr(null)} className="ml-auto shrink-0 px-1.5 rounded border border-goal/30 hover:bg-goal/10" title="Скрыть">✕</button>
+          </div>
+        )}
         {/* Game Selector Bar */}
         <div className="card px-3 py-2 flex flex-wrap gap-2 items-center">
           <label className="text-[10px] uppercase tracking-[0.14em] font-semibold text-mut">Game{activeSeason ? ` · ${activeSeason.name}` : ''}</label>

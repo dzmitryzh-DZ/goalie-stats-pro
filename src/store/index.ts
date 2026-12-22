@@ -1,6 +1,22 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import type { AppState, Game, Goalie, Event, Team, Season } from '../types';
+
+// localStorage может быть переполнен (лимит ~5 МБ): ошибку записи не глотаем,
+// а отдаём наверх событием — App показывает предупреждение пользователю.
+export const STORAGE_ERROR_EVENT = 'gspro-storage-error';
+const safeStorage = {
+  getItem: (name: string) => localStorage.getItem(name),
+  setItem: (name: string, value: string) => {
+    try {
+      localStorage.setItem(name, value);
+    } catch (e: any) {
+      const isQuota = e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e?.code === 22 || e?.code === 1014;
+      window.dispatchEvent(new CustomEvent(STORAGE_ERROR_EVENT, { detail: isQuota ? 'quota' : (e?.message || String(e)) }));
+    }
+  },
+  removeItem: (name: string) => localStorage.removeItem(name),
+};
 
 const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const todayStr = () => {
@@ -434,6 +450,7 @@ export const useStore = create<Store>()(
     {
       name: 'goalieZoneStatsV2',
       version: 2,
+      storage: createJSONStorage(() => safeStorage),
       migrate: (persisted: any) => {
         // v1 -> v2: добавляем teams/seasons, привязываем игры к сезону
         persisted.teams = Array.isArray(persisted.teams) ? persisted.teams : [];
