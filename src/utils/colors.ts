@@ -25,3 +25,7 @@ export const gaColor = (n: number) =>
 
 // Микро-подпись над числом / заголовком блока
 export const MICRO = 'text-[11px] uppercase tracking-[0.12em] text-mut font-semibold';
+
+// Бейдж «экспериментальная функция» — рядом с Index, пока методику дорабатываем
+export const EXP = 'text-[8px] font-black uppercase tracking-wider px-1 py-[1px] rounded align-middle bg-acc/15 text-acc border border-acc/20';
+export const EXP_TITLE = 'Экспериментальная метрика: взвешенный индекс по методике «зона × тип броска». Веса и маппинги будут дорабатываться.';

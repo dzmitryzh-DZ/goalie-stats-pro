@@ -5,7 +5,7 @@ import type { Event } from '../types';
 import { aggEvents, totals, selTotals, pct, zoneName, zoneNameShort, normalizeTime, gaa, fmtDate } from '../utils/stats';
 import { qualityStats } from '../utils/quality';
 import { isAdmin } from '../utils/auth';
-import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
+import { ACCENT, INK, svColor, MICRO, EXP, EXP_TITLE } from '../utils/colors';
 
 const CHIP = 'px-3 py-1 rounded-full text-xs font-bold border transition';
 
@@ -178,13 +178,13 @@ export default function GamePage() {
     return sum || Object.values(toi).reduce((a, v) => a + (+v || 0), 0);
   })();
 
-  const kpis: [string, string | number, string | undefined][] = [
+  const kpis: [string, string | number, string | undefined, boolean?][] = [
     ['Shots', tt.s, undefined],
     ['Goals against', tt.g || '—', tt.g ? '#f87171' : undefined],
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
     ['GAA', gaa(tt.g, gameToi), undefined],
-    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined],
+    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined, true],
   ];
 
   const periodRows = (() => {
@@ -306,10 +306,10 @@ export default function GamePage() {
 
       {/* KPI strip — текущая игра */}
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {kpis.map(([label, value, color], i) => (
-          <div key={label} className="card px-4 py-3 fade-row" style={{ ['--i' as any]: i }}>
+        {kpis.map(([label, value, color, exp], i) => (
+          <div key={label} className="card px-4 py-3 fade-row" style={{ ['--i' as any]: i }} title={exp ? EXP_TITLE : undefined}>
             <div className="text-[26px] font-black tabular-nums leading-none tracking-tight" style={{ color: color || INK }}>{value}</div>
-            <div className={MICRO + ' mt-1.5'}>{label}</div>
+            <div className={MICRO + ' mt-1.5'}>{label}{exp && <span className={EXP + ' ml-1.5'}>exp</span>}</div>
           </div>
         ))}
       </div>

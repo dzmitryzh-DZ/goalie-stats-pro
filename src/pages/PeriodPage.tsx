@@ -5,7 +5,7 @@ import type { Game } from '../types';
 import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName, zoneNameShort, goalieOfRecord } from '../utils/stats';
 import { qualityStats } from '../utils/quality';
 import { useNavigate } from 'react-router-dom';
-import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
+import { ACCENT, INK, svColor, MICRO, EXP, EXP_TITLE } from '../utils/colors';
 import SeasonReport from '../components/SeasonReport';
 
 // Aggregate events across multiple games
@@ -309,13 +309,13 @@ export default function PeriodPage() {
     setTimeout(cleanup, 120000); // запасной съём класса, если afterprint не сработал
   };
 
-  const kpis: [string, string | number, string | undefined][] = [
+  const kpis: [string, string | number, string | undefined, boolean?][] = [
     ['Games', gamesWithEvents, undefined],
     ['Shots', tt.s, undefined],
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
     ['Record', rec.hasResults ? `${rec.w}–${rec.l}${rec.t ? `–${rec.t}` : ''}` : '—', undefined],
-    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined],
+    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined, true],
   ];
 
   return (
@@ -374,10 +374,10 @@ export default function PeriodPage() {
 
       {/* KPI strip — сумма выбранных игр */}
       <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {kpis.map(([label, value, color], i) => (
-          <div key={label} className="card p-4 fade-row" style={{ ['--i' as any]: i }}>
+        {kpis.map(([label, value, color, exp], i) => (
+          <div key={label} className="card p-4 fade-row" style={{ ['--i' as any]: i }} title={exp ? EXP_TITLE : undefined}>
             <div className="text-2xl font-black tabular-nums leading-none" style={{ color: color || INK }}>{value}</div>
-            <div className={MICRO + ' mt-1.5'}>{label}</div>
+            <div className={MICRO + ' mt-1.5'}>{label}{exp && <span className={EXP + ' ml-1.5'}>exp</span>}</div>
             {label === 'Record' && rec.parts.length > 0 && <div className="text-[11px] text-mut mt-1 tabular-nums">{rec.parts.join(' · ')}</div>}
           </div>
         ))}
@@ -580,7 +580,7 @@ export default function PeriodPage() {
                 <th className={`${MICRO} py-2 px-2 text-right font-semibold`}>SV%</th>
                 <th className={`${MICRO} py-2 px-2 text-right font-semibold`}>Minutes</th>
                 <th className={`${MICRO} py-2 px-2 text-right font-semibold`}>GAA</th>
-                <th className={`${MICRO} py-2 px-2 text-right font-semibold`} title="Индекс качества: взвешенные сейвы ÷ общий индекс (0–1)">Index</th>
+                <th className={`${MICRO} py-2 px-2 text-right font-semibold`} title={EXP_TITLE}>Index <span className={EXP}>exp</span></th>
               </tr>
             </thead>
             <tbody>

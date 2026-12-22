@@ -3,7 +3,7 @@ import { useStore } from '../store';
 import { ZONES, PERIODS, STRENGTHS, STR_GRP_COLORS, STR_GRP_NAMES } from '../types';
 import { pct, gaa, fmtDate, goalieOfRecord } from '../utils/stats';
 import { qualityStats } from '../utils/quality';
-import { ACCENT, INK, svColor, gaColor, MICRO } from '../utils/colors';
+import { ACCENT, INK, svColor, gaColor, MICRO, EXP, EXP_TITLE } from '../utils/colors';
 
 export default function DashboardPage() {
   const games = useStore(s => s.games);
@@ -254,14 +254,14 @@ export default function DashboardPage() {
                   <div className="mt-3">{sp && <Spark pts={sp.pts} />}</div>
                   <div className="mt-3 pt-3 border-t border-line/60 grid grid-cols-4 gap-2 text-center">
                     {[
-                      ['Games', p.ng],
-                      ['GAA', p.gaaVal],
-                      ['Minutes', p.toi ? Math.round(p.toi) : '—'],
-                      ['Index', (p as any).idx !== null && (p as any).idx !== undefined ? (p as any).idx.toFixed(2) : '—'],
-                    ].map(([l, v]) => (
-                      <div key={l as string}>
+                      ['Games', p.ng, false],
+                      ['GAA', p.gaaVal, false],
+                      ['Minutes', p.toi ? Math.round(p.toi) : '—', false],
+                      ['Index', (p as any).idx !== null && (p as any).idx !== undefined ? (p as any).idx.toFixed(2) : '—', true],
+                    ].map(([l, v, exp]) => (
+                      <div key={l as string} title={exp ? EXP_TITLE : undefined}>
                         <div className="text-base font-bold tabular-nums">{v}</div>
-                        <div className={MICRO + ' mt-0.5'}>{l}</div>
+                        <div className={MICRO + ' mt-0.5'}>{l}{exp ? <span className={EXP + ' ml-1'}>exp</span> : null}</div>
                       </div>
                     ))}
                   </div>
