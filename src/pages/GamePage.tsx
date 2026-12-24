@@ -5,7 +5,8 @@ import type { Event } from '../types';
 import { aggEvents, totals, selTotals, pct, zoneName, zoneNameShort, normalizeTime, gaa, fmtDate } from '../utils/stats';
 import { qualityStats } from '../utils/quality';
 import { isAdmin } from '../utils/auth';
-import { ACCENT, INK, svColor, MICRO, EXP, EXP_TITLE } from '../utils/colors';
+import { ACCENT, INK, svColor, MICRO, HEAD, EXP, EXP_TITLE } from '../utils/colors';
+import { IconPencil, IconCheck, IconEye, IconRink } from '../components/Icons';
 
 const CHIP = 'px-3 py-1 rounded-full text-xs font-bold border transition';
 
@@ -184,7 +185,7 @@ export default function GamePage() {
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
     ['GAA', gaa(tt.g, gameToi), undefined],
-    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined, true],
+    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? ACCENT : undefined, true],
   ];
 
   const periodRows = (() => {
@@ -216,7 +217,7 @@ export default function GamePage() {
             <button onClick={() => photoRef.current?.click()} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Upload photo">📷</button>
             {goalies.find(p => p.id === game.goalieId)?.photo && <button onClick={() => setGoaliePhoto(game.goalieId, null)} className="px-1.5 py-1 rounded border border-goal/30 text-xs text-goal hover:bg-goal/10 transition" title="Remove photo">✕</button>}
             <button onClick={() => { const n = prompt('Goalie name:'); if (n?.trim()) addGoalie(n.trim()); }} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Add">+</button>
-            <button onClick={() => { const n = prompt('New name:', goalies.find(p => p.id === game.goalieId)?.name); if (n?.trim()) renameGoalie(game.goalieId, n.trim()); }} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Rename">✎</button>
+            <button onClick={() => { const n = prompt('New name:', goalies.find(p => p.id === game.goalieId)?.name); if (n?.trim()) renameGoalie(game.goalieId, n.trim()); }} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Rename"><IconPencil size={13} /></button>
             <button onClick={() => {
               if (goalies.length <= 1) { alert('Cannot delete the only goalie.'); return; }
               const gname = goalies.find(p => p.id === game.goalieId)?.name || '';
@@ -305,7 +306,7 @@ export default function GamePage() {
       </div>
 
       {/* KPI strip — текущая игра */}
-      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map(([label, value, color, exp], i) => (
           <div key={label} className="card px-4 py-3 fade-row" style={{ ['--i' as any]: i }} title={exp ? EXP_TITLE : undefined}>
             <div className="text-[26px] font-black tabular-nums leading-none tracking-tight" style={{ color: color || INK }}>{value}</div>
@@ -323,8 +324,8 @@ export default function GamePage() {
           {effLocked && (
             <div className="absolute top-3 left-3 z-10 bg-black/70 text-white px-3 py-1 rounded-md text-xs font-semibold pointer-events-none select-none backdrop-blur-sm">
               {admin
-                ? <>🔒 <span className="sm:hidden">Locked</span><span className="hidden sm:inline">Editing locked — unlock to record shots</span></>
-                : <>👁 <span className="sm:hidden">View only</span><span className="hidden sm:inline">View only — data editing is disabled</span></>}
+                ? <><span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5 align-middle" aria-hidden="true" /><span className="sm:hidden">Locked</span><span className="hidden sm:inline">Editing locked — unlock to record shots</span></>
+                : <><IconEye size={13} className="inline -mt-px mr-1" /><span className="sm:hidden">View only</span><span className="hidden sm:inline">View only — data editing is disabled</span></>}
             </div>
           )}
           <div className="overflow-x-auto -m-1 p-1">
@@ -372,10 +373,10 @@ export default function GamePage() {
         {/* Event Log */}
         <div className="card p-3 flex flex-col max-h-[420px] lg:max-h-[78vh] lg:sticky lg:top-[64px]">
           <div className="flex items-center justify-between mb-2">
-            <h3 className={MICRO}>Event log</h3>
+            <h3 className={HEAD}>Event log</h3>
             <div className="flex items-center gap-2">
               <span className="text-xs text-mut tabular-nums">{filteredEvents.length}{goalieFilter ? ' (filtered)' : ''}</span>
-              {admin && <button onClick={() => setEditMode(!editMode)} className={`text-xs px-2 py-1 rounded border transition ${editMode ? 'bg-acc text-[#0a0f1c] border-transparent font-bold' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`}>{editMode ? '💾 Save' : '✎ Edit'}</button>}
+              {admin && <button onClick={() => setEditMode(!editMode)} className={`text-xs px-2 py-1 rounded border transition inline-flex items-center gap-1 ${editMode ? 'bg-acc text-[#0a0f1c] border-transparent font-bold' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`}>{editMode ? <><IconCheck size={13} /> Save</> : <><IconPencil size={13} /> Edit</>}</button>}
             </div>
           </div>
           <div className="flex-1 overflow-y-auto space-y-0.5 pr-1">
@@ -415,7 +416,7 @@ export default function GamePage() {
             })}
             {!filteredEvents.length && (
               <div className="py-8 flex flex-col items-center gap-1.5 text-center">
-                <span className="text-3xl opacity-80" aria-hidden="true">🥅</span>
+                <span className="text-mut/70" aria-hidden="true"><IconRink size={32} /></span>
                 <span className="text-sm font-semibold text-ink">{goalieFilter ? 'No events for this goalie' : 'No events yet'}</span>
                 <span className="text-xs text-mut">Click zones on the rink to record saves and goals</span>
               </div>
@@ -427,7 +428,7 @@ export default function GamePage() {
       {/* Zone Stats Table — тепловая, худшая зона с коралловым кольцом */}
       <div className="card p-4">
         <div className="flex items-baseline gap-3 mb-3">
-          <h3 className={MICRO}>Zone stats · this game</h3>
+          <h3 className={HEAD}>Zone stats · this game</h3>
           <span className="text-[11px] text-mut">SV% on heat · ring marks worst zone</span>
         </div>
         <div className="overflow-x-auto">
@@ -495,7 +496,7 @@ export default function GamePage() {
       {periodRows.length > 0 && (
         <div className="card p-4">
           <div className="flex items-baseline gap-3 mb-3">
-            <h3 className={MICRO}>SV% by period · this game</h3>
+            <h3 className={HEAD}>SV% by period · this game</h3>
             <span className="text-[11px] text-mut">dot color = save quality · dashed line = average</span>
           </div>
           <div className="divide-y divide-line/10">
@@ -520,7 +521,7 @@ export default function GamePage() {
 
       {/* Goalies in this game + TOI */}
       <div className="card p-4">
-        <h3 className={MICRO + ' mb-3'}>Goalies in this game</h3>
+        <h3 className={HEAD + ' mb-3'}>Goalies in this game</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm focus-cascade">
             <thead>

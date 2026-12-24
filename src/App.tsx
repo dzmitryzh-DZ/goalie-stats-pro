@@ -6,6 +6,7 @@ import PeriodPage from './pages/PeriodPage';
 import DashboardPage from './pages/DashboardPage';
 import SeasonsPage from './pages/SeasonsPage';
 import DataPanel from './components/DataPanel';
+import { IconRink, IconChart, IconGauge, IconTrophy, IconSliders, IconPower, IconPencil, IconSwap, IconShield } from './components/Icons';
 import { fmtDate } from './utils/stats';
 import { isAdmin, getLogin, lock } from './utils/auth';
 
@@ -148,42 +149,57 @@ export default function App() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-line/10 bg-[#0a0f1c]/85 backdrop-blur-md px-4 py-2.5 flex items-center gap-3">
-        {teamLogo && <img src={teamLogo} alt="Team" className="w-7 h-7 rounded-lg bg-white/90 p-0.5 object-contain" />}
-        <BrandMark />
-        <div className="leading-tight">
-          <h1 className="text-sm font-black tracking-wide uppercase">Goalie Stats Pro</h1>
-          <div className="text-[10px] text-mut tracking-[0.18em] uppercase hidden sm:block">Shot chart zone analysis</div>
+      <header className="sticky top-0 z-50 border-b border-line/10 bg-[#0a0f1c]/85 backdrop-blur-md px-3 sm:px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          {teamLogo
+            ? <img src={teamLogo} alt="Team" className="w-7 h-7 rounded-lg bg-white/90 p-0.5 object-contain shrink-0" />
+            : <BrandMark />}
+          <div className="leading-tight min-w-0">
+            <h1 className="text-[13px] sm:text-sm font-black tracking-wide uppercase whitespace-nowrap">Goalie Stats Pro</h1>
+            <div className="text-[10px] text-mut tracking-[0.18em] uppercase hidden md:block">Shot chart zone analysis</div>
+          </div>
         </div>
-        <div className="flex-1" />
-        {login && (
-          <span
-            className={`text-[11px] font-bold uppercase tracking-[0.12em] px-2 py-1 rounded-full whitespace-nowrap ${admin ? 'bg-ok/15 text-ok' : 'bg-acc/15 text-acc'}`}
-            title={admin ? 'Administrator — full access' : 'Read-only access'}
-          >
-            {admin ? `🛡 ${login}` : `👁 ${login} · View only`}
-          </span>
-        )}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-mut hidden md:inline">Season</span>
+        <div className="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
+          {login && (
+            <span
+              className={`text-[11px] font-bold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full whitespace-nowrap inline-flex items-center gap-1.5 ${admin ? 'bg-ok/15 text-ok' : 'bg-acc/15 text-acc'}`}
+              title={admin ? 'Administrator — full access' : 'Read-only access'}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
+              {login}{admin ? '' : ' · View only'}
+            </span>
+          )}
+          <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-mut hidden md:inline ml-2">Season</span>
           <select
             value={activeSeasonId || ''}
             onChange={e => setActiveSeason(e.target.value)}
-            className="bg-panel2/70 border border-line/20 rounded-lg px-2 py-1.5 min-h-10 sm:min-h-0 text-xs font-semibold text-ink focus:outline-none focus:border-acc max-w-[140px] truncate"
+            className="bg-panel2/70 border border-line/20 rounded-lg px-2.5 py-1.5 min-h-10 sm:min-h-0 text-xs font-semibold text-ink focus:outline-none focus:border-acc max-w-[140px] truncate"
             title="Active season"
             aria-label="Active season"
           >
-            {seasons.map(s => <option key={s.id} value={s.id}>🏆 {s.name}</option>)}
+            {seasons.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
+          {admin && (
+            <button onClick={() => setShowSeasonModal(true)} className={BTN_GHOST} title="Manage seasons & teams" aria-label="Manage seasons & teams">
+              <IconSliders size={14} /><span className="hidden lg:inline">Seasons</span>
+            </button>
+          )}
+          <button
+            onClick={toggleMirror}
+            className={`px-2.5 py-1.5 min-h-10 sm:min-h-0 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap inline-flex items-center gap-1.5 ${mirror ? 'bg-acc text-[#0a0f1c] border-transparent' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`}
+            title="Mirror rink view"
+          >
+            <IconSwap size={14} />{mirror ? 'Left' : 'Right'}
+          </button>
+          <button
+            onClick={() => { lock(); location.reload(); }}
+            className={BTN_GHOST}
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <IconPower size={14} /><span className="hidden lg:inline">Exit</span>
+          </button>
         </div>
-        {admin && <button onClick={() => setShowSeasonModal(true)} className={BTN_GHOST} title="Manage seasons & teams">⚙ <span className="hidden lg:inline">Seasons</span></button>}
-        <button onClick={toggleMirror} className={`px-2.5 py-1.5 min-h-10 sm:min-h-0 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap ${mirror ? 'bg-acc text-[#0a0f1c] border-transparent' : 'border-line/20 text-mut hover:text-ink hover:bg-white/5'}`} title="Mirror rink view">⇄ {mirror ? 'Left' : 'Right'}</button>
-        <button
-          onClick={() => { lock(); location.reload(); }}
-          className={BTN_GHOST}
-          title="Sign out"
-          aria-label="Sign out"
-        >⏻ <span className="hidden lg:inline">Exit</span></button>
       </header>
 
       <div className="max-w-7xl mx-auto p-3 pb-16 sm:pb-3 space-y-3 page-wrap">
@@ -201,7 +217,7 @@ export default function App() {
               <option key={g.id} value={g.id}>{fmtDate(g.date)}{g.opponent ? ` · ${g.opponent}` : ''}{g.result ? ` · ${g.result.gf}:${g.result.ga}` : ''}</option>
             ))}
           </select>
-          {admin && <button onClick={openEditModal} disabled={!activeId} className={BTN_GHOST} title="Edit date / opponent of the selected game">✎ Edit</button>}
+          {admin && <button onClick={openEditModal} disabled={!activeId} className={BTN_GHOST} title="Edit date / opponent of the selected game"><IconPencil size={14} />Edit</button>}
           {admin && <button onClick={openNewModal} className="btn-primary px-3 py-2 min-h-10 sm:min-h-0 rounded-lg text-xs font-bold transition">+ New</button>}
           {admin && <button onClick={() => activeId && confirm('Delete this game?') && deleteGame(activeId)} className="btn-danger px-3 py-2 min-h-10 sm:min-h-0 rounded-lg text-xs font-semibold border transition">Delete</button>}
         </div>
@@ -233,7 +249,7 @@ export default function App() {
         {showEditModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowEditModal(false)}>
             <div className="bg-card border border-line/15 rounded-2xl shadow-2xl p-5 w-full max-w-sm mx-4 space-y-4 animate-in fade-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
-              <h2 className="text-base font-bold">✎ Edit Game Info</h2>
+              <h2 className="text-base font-bold">Edit Game Info</h2>
               <div className="space-y-3">
                 <div>
                   <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-mut mb-1">Match date</label>
@@ -260,14 +276,14 @@ export default function App() {
         {/* Navigation Tabs (desktop) */}
         <nav className="hidden sm:flex gap-1 border-b border-line/10 overflow-x-auto">
           {[
-            { to: '/', icon: '🏒', label: 'Game' },
-            { to: '/period', icon: '📊', label: 'Season' },
-            { to: '/dashboard', icon: '🥅', label: 'Dashboard' },
-            { to: '/seasons', icon: '🏆', label: 'All seasons' },
+            { to: '/', icon: <IconRink size={15} />, label: 'Game' },
+            { to: '/period', icon: <IconChart size={15} />, label: 'Season' },
+            { to: '/dashboard', icon: <IconGauge size={15} />, label: 'Dashboard' },
+            { to: '/seasons', icon: <IconTrophy size={15} />, label: 'All seasons' },
           ].map(tab => (
             <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) =>
-              `px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] border-b-2 -mb-px transition whitespace-nowrap ${isActive ? 'text-acc border-acc' : 'text-mut border-transparent hover:text-ink hover:border-line/30'}`
-            }><span className="mr-1.5" aria-hidden="true">{tab.icon}</span>{tab.label}</NavLink>
+              `px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] border-b-2 -mb-px transition whitespace-nowrap inline-flex items-center gap-1.5 ${isActive ? 'text-acc border-acc' : 'text-mut border-transparent hover:text-ink hover:border-line/30'}`
+            }><span aria-hidden="true" className="inline-flex">{tab.icon}</span>{tab.label}</NavLink>
           ))}
         </nav>
 
@@ -296,15 +312,15 @@ export default function App() {
       {/* Mobile bottom navigation (sm:hidden) */}
       <nav className="sm:hidden fixed bottom-0 inset-x-0 z-50 border-t border-line/15 bg-[#0a0f1c]/95 backdrop-blur-md flex pb-[env(safe-area-inset-bottom)]" aria-label="Navigation">
         {[
-          { to: '/', icon: '🏒', label: 'Game' },
-          { to: '/period', icon: '📊', label: 'Season' },
-          { to: '/dashboard', icon: '🥅', label: 'Dash' },
-          { to: '/seasons', icon: '🏆', label: 'Seasons' },
+          { to: '/', icon: <IconRink size={18} />, label: 'Game' },
+          { to: '/period', icon: <IconChart size={18} />, label: 'Season' },
+          { to: '/dashboard', icon: <IconGauge size={18} />, label: 'Dash' },
+          { to: '/seasons', icon: <IconTrophy size={18} />, label: 'Seasons' },
         ].map(tab => (
           <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) =>
             `flex-1 min-h-[52px] py-1.5 flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wide transition ${isActive ? 'text-acc bg-acc/10' : 'text-mut'}`
           }>
-            <span className="text-base leading-none" aria-hidden="true">{tab.icon}</span>
+            <span className="leading-none inline-flex" aria-hidden="true">{tab.icon}</span>
             {tab.label}
           </NavLink>
         ))}
@@ -351,14 +367,14 @@ function SeasonTeamModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
       <div className="bg-card border border-line/15 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto p-5 space-y-5 animate-in fade-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold">⚙ Seasons & Teams</h2>
+          <h2 className="text-base font-bold">Seasons & Teams</h2>
           <button onClick={onClose} className={BTN_GHOST}>✕ Close</button>
         </div>
 
         <div className="grid md:grid-cols-2 gap-5">
           {/* Seasons */}
           <div className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">🏆 Seasons</h3>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">Seasons</h3>
             <div className="space-y-2">
               {seasons.map(s => {
                 const cnt = seasonGamesCount(s.id);
@@ -421,7 +437,7 @@ function SeasonTeamModal({ onClose }: { onClose: () => void }) {
 
           {/* Teams */}
           <div className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">🛡 Teams</h3>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">Teams</h3>
             <div className="space-y-2">
               {teams.map(t => {
                 const usedBy = seasons.filter(s => s.teamId === t.id).length;
@@ -429,7 +445,7 @@ function SeasonTeamModal({ onClose }: { onClose: () => void }) {
                   <div key={t.id} className="border border-line/15 rounded-xl p-2 flex items-center gap-2">
                     {t.logo
                       ? <img src={t.logo} alt={t.name} className="w-8 h-8 rounded-lg bg-white/90 p-0.5 object-contain shrink-0" />
-                      : <div className="w-8 h-8 rounded-lg bg-panel2 flex items-center justify-center text-sm shrink-0">🛡</div>}
+                      : <div className="w-8 h-8 rounded-lg bg-panel2 border border-line/15 flex items-center justify-center text-[10px] font-black text-mut shrink-0">{t.name.trim().slice(0, 2).toUpperCase() || <IconShield size={16} />}</div>}
                     <input
                       value={t.name}
                       onChange={e => renameTeam(t.id, e.target.value)}

@@ -5,7 +5,7 @@ import type { Game } from '../types';
 import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName, zoneNameShort, goalieOfRecord } from '../utils/stats';
 import { qualityStats } from '../utils/quality';
 import { useNavigate } from 'react-router-dom';
-import { ACCENT, INK, svColor, MICRO, EXP, EXP_TITLE } from '../utils/colors';
+import { ACCENT, INK, svColor, inkOn, MICRO, HEAD, EXP, EXP_TITLE } from '../utils/colors';
 import SeasonReport from '../components/SeasonReport';
 
 // Aggregate events across multiple games
@@ -315,7 +315,7 @@ export default function PeriodPage() {
     ['SV%', svVal !== null ? svVal.toFixed(1) : '—', svVal !== null ? svColor(svVal) : undefined],
     ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
     ['Record', rec.hasResults ? `${rec.w}–${rec.l}${rec.t ? `–${rec.t}` : ''}` : '—', undefined],
-    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? svColor(q.quality * 100) : undefined, true],
+    ['Index', q.quality !== null ? q.quality.toFixed(2) : '—', q.quality !== null ? ACCENT : undefined, true],
   ];
 
   return (
@@ -323,7 +323,7 @@ export default function PeriodPage() {
       {/* Scope — дата + выбор игр */}
       <div className="card p-4 space-y-3">
         <div className="flex flex-wrap gap-3 items-center">
-          <span className={MICRO}>Season scope{activeSeason ? ` · 🏆 ${activeSeason.name}` : ''}</span>
+          <span className={MICRO}>Season scope{activeSeason ? ` · ${activeSeason.name}` : ''}</span>
           <span className="flex-1" />
           <label className="text-xs font-semibold text-mut">From</label>
           <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="border border-line rounded-lg px-3 py-1.5 text-sm bg-panel2/70" />
@@ -373,7 +373,7 @@ export default function PeriodPage() {
       </div>
 
       {/* KPI strip — сумма выбранных игр */}
-      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map(([label, value, color, exp], i) => (
           <div key={label} className="card p-4 fade-row" style={{ ['--i' as any]: i }} title={exp ? EXP_TITLE : undefined}>
             <div className="text-2xl font-black tabular-nums leading-none" style={{ color: color || INK }}>{value}</div>
@@ -386,7 +386,7 @@ export default function PeriodPage() {
       {/* Heat zone table — агрегат по зонам */}
       <div className="card p-4">
         <div className="flex items-baseline gap-3 mb-3">
-          <h3 className={MICRO}>Shots by zone · sum over {gamesWithEvents} game(s)</h3>
+          <h3 className={HEAD}>Shots by zone · sum over {gamesWithEvents} game(s)</h3>
           <span className="text-[11px] text-mut">SV% on heat · ring marks worst zone</span>
         </div>
         <div className="overflow-x-auto">
@@ -465,7 +465,7 @@ export default function PeriodPage() {
       {sparkRows.length > 0 && (
         <div className="card p-4">
           <div className="flex items-baseline gap-3 mb-3">
-            <h3 className={MICRO}>SV% by game · all {selectedGames.length} selected</h3>
+            <h3 className={HEAD}>SV% by game · all {selectedGames.length} selected</h3>
             <span className="text-[11px] text-mut">dot color = save quality · dashed line = average</span>
           </div>
           <div className="divide-y divide-line/60">
@@ -507,7 +507,7 @@ export default function PeriodPage() {
       {/* Per-game table */}
       <div className="card p-4">
         <div className="flex items-baseline gap-3 mb-3">
-          <h3 className={MICRO}>Per-game stats</h3>
+          <h3 className={HEAD}>Per-game stats</h3>
           <span className="text-[11px] text-mut">{selectedGames.length} game(s) · click row to open</span>
         </div>
         <div className="overflow-x-auto">
@@ -546,7 +546,7 @@ export default function PeriodPage() {
                     <td className="py-2 pr-3">
                       {r ? (
                         <span className="inline-flex items-center gap-1.5">
-                          <span className="w-6 h-6 rounded-md inline-flex items-center justify-center text-[10px] font-black text-white" style={{ background: col }}>{lab}</span>
+                          <span className="w-6 h-6 rounded-md inline-flex items-center justify-center text-[10px] font-black" style={{ background: col, color: inkOn(col) }}>{lab}</span>
                           <span className="text-xs tabular-nums">{+r.gf || 0}:{+r.ga || 0}{r.dec ? ` (${r.dec})` : ''}</span>
                         </span>
                       ) : '—'}
@@ -568,7 +568,7 @@ export default function PeriodPage() {
 
       {/* Goalie Summary */}
       <div className="card p-4">
-        <h3 className={MICRO + ' mb-3'}>By goalie · selected games</h3>
+        <h3 className={HEAD + ' mb-3'}>By goalie · selected games</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm focus-cascade">
             <thead>
@@ -595,7 +595,7 @@ export default function PeriodPage() {
                     <td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(p.s - p.g, p.s)}</td>
                     <td className="py-2 px-2 text-right tabular-nums">{p.toi ? Math.round(p.toi) : '—'}</td>
                     <td className="py-2 px-2 text-right tabular-nums">{p.gaa}</td>
-                    <td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: (p as any).idx !== null && (p as any).idx !== undefined ? svColor((p as any).idx * 100) : undefined }}>{(p as any).idx !== null && (p as any).idx !== undefined ? (p as any).idx.toFixed(2) : '—'}</td>
+                    <td className="py-2 px-2 text-right tabular-nums font-bold" style={{ color: (p as any).idx !== null && (p as any).idx !== undefined ? ACCENT : undefined }}>{(p as any).idx !== null && (p as any).idx !== undefined ? (p as any).idx.toFixed(2) : '—'}</td>
                   </tr>
                 );
               })}
@@ -607,7 +607,7 @@ export default function PeriodPage() {
 
       {/* GA breakdown — плоские строки с точками-группами, как на дашборде */}
       <div className="card p-4">
-        <h3 className={MICRO + ' mb-3'}>Goals-against breakdown</h3>
+        <h3 className={HEAD + ' mb-3'}>Goals-against breakdown</h3>
         <div className="grid md:grid-cols-3 gap-6">
           {/* Strength */}
           <div>
@@ -673,7 +673,7 @@ export default function PeriodPage() {
 
       {/* By Period */}
       <div className="card p-4">
-        <h3 className={MICRO + ' mb-3'}>Performance by period</h3>
+        <h3 className={HEAD + ' mb-3'}>Performance by period</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm focus-cascade">
             <thead>

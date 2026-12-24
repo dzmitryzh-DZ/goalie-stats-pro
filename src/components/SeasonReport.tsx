@@ -71,7 +71,7 @@ export default function SeasonReport(props: SeasonReportProps) {
                 ['Games', gamesCount, undefined], ['Shots', tt.s, undefined], ['Saves', tt.s - tt.g, undefined],
                 ['GA', tt.g, tt.g ? '#f87171' : undefined],
                 ['Danger SV%', dsvVal !== null ? dsvVal.toFixed(1) + '%' : '—', dsvVal !== null ? svColor(dsvVal) : undefined],
-                ['Index (exp)', quality !== null ? quality.toFixed(2) : '—', quality !== null ? svColor(quality * 100) : undefined],
+                ['Index (exp)', quality !== null ? quality.toFixed(2) : '—', quality !== null ? 'rgb(37,99,235)' : undefined],
                 ['Record', rec.hasResults ? `${rec.w}–${rec.l}${rec.t ? `–${rec.t}` : ''}` : '—', undefined],
               ].map(([l, v, c], i) => (
                 <td key={l as string} className={`py-1.5 ${i ? 'border-l border-neutral-300 pl-3' : ''}`}>
@@ -145,7 +145,7 @@ export default function SeasonReport(props: SeasonReportProps) {
                     <td className="py-1 text-right tabular-nums font-bold" style={{ color: p.g ? '#f87171' : undefined }}>{p.g || '—'}</td>
                     <td className="py-1 text-right tabular-nums font-bold" style={{ color: gsv !== null ? svColor(gsv) : undefined }}>{pct(p.s - p.g, p.s)}</td>
                     <td className="py-1 text-right tabular-nums">{p.gaa}</td>
-                    <td className="py-1 text-right tabular-nums font-bold" style={{ color: p.idx !== null && p.idx !== undefined ? svColor(p.idx * 100) : undefined }}>{p.idx !== null && p.idx !== undefined ? p.idx.toFixed(2) : '—'}</td>
+                    <td className="py-1 text-right tabular-nums font-bold" style={{ color: p.idx !== null && p.idx !== undefined ? 'rgb(37,99,235)' : undefined }}>{p.idx !== null && p.idx !== undefined ? p.idx.toFixed(2) : '—'}</td>
                   </tr>
                 );
               })}

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useStore } from '../store';
 import { aggEvents, totals, selTotals, gaa, fmtDate, goalieOfRecord } from '../utils/stats';
-import { ACCENT, INK, svColor, MICRO } from '../utils/colors';
+import { ACCENT, INK, svColor, MICRO, HEAD } from '../utils/colors';
 
 interface SeasonAgg {
   seasonId: string;
@@ -183,7 +183,7 @@ export default function SeasonsPage() {
                   {isBest && <span className="absolute top-2 right-2 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded" style={{ background: ACCENT, color: '#fff' }}>best</span>}
                   <div className="text-3xl font-black tabular-nums leading-none" style={{ color: svColor(v) }}>{v.toFixed(1)}</div>
                   <div className={MICRO + ' mt-1.5'}>SV% · {r.s - r.g}/{r.s}</div>
-                  <div className="text-xs font-bold mt-2 truncate">🏆 {r.seasonName}</div>
+                  <div className="text-xs font-bold mt-2 truncate">{r.seasonName}</div>
                   <div className="text-[11px] text-mut tabular-nums">
                     {r.teamName || '—'} · {r.games} game{r.games === 1 ? '' : 's'}
                     {r.firstDate ? ` · since ${fmtDate(r.firstDate)}` : ''}
@@ -196,7 +196,7 @@ export default function SeasonsPage() {
           {/* Детальная таблица сравнения */}
           <div className="card p-4">
             <div className="flex items-baseline gap-3 mb-3">
-              <h3 className={MICRO}>Season by season · {filterName}</h3>
+              <h3 className={HEAD}>Season by season · {filterName}</h3>
               <span className="text-[11px] text-mut">all values for selected goalie(s) · ring = best season</span>
             </div>
             <div className="overflow-x-auto">
@@ -226,7 +226,7 @@ export default function SeasonsPage() {
                         className={`border-b border-line/50 fade-row ${!hasData ? 'opacity-45' : ''}`}
                         style={{ ['--i' as any]: ri, transition: 'opacity 0.15s', boxShadow: isBest ? `inset 3px 0 0 ${ACCENT}` : undefined }}
                       >
-                        <td className="py-2 pr-3 font-semibold whitespace-nowrap">🏆 {r.seasonName}</td>
+                        <td className="py-2 pr-3 font-semibold whitespace-nowrap">{r.seasonName}</td>
                         <td className="py-2 pr-3 text-xs text-mut whitespace-nowrap">{r.teamName || '—'}</td>
                         <td className="py-2 px-2 text-center tabular-nums">{r.games || '—'}</td>
                         <td className="py-2 px-2 text-center tabular-nums">{r.s || '—'}</td>

@@ -3,7 +3,8 @@ import { useStore } from '../store';
 import { ZONES, PERIODS, STRENGTHS, STR_GRP_COLORS, STR_GRP_NAMES } from '../types';
 import { pct, gaa, fmtDate, goalieOfRecord } from '../utils/stats';
 import { qualityStats } from '../utils/quality';
-import { ACCENT, INK, svColor, gaColor, MICRO, EXP, EXP_TITLE } from '../utils/colors';
+import { ACCENT, INK, svColor, gaColor, inkOn, MICRO, HEAD, EXP, EXP_TITLE } from '../utils/colors';
+import { IconRink } from '../components/Icons';
 
 export default function DashboardPage() {
   const games = useStore(s => s.games);
@@ -183,7 +184,7 @@ export default function DashboardPage() {
       {/* Filter — пилюли, неактивные на 25% прозрачности */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className={MICRO}>Goalies Dashboard</span>
-        {activeSeasonName && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-acc/10 text-acc uppercase tracking-wider">🏆 {activeSeasonName}</span>}
+        {activeSeasonName && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-acc/10 text-acc uppercase tracking-wider">{activeSeasonName}</span>}
         <span className="flex-1" />
         {[{ id: '', name: 'All' }, ...goalies].map(p => (
           <button
@@ -191,7 +192,7 @@ export default function DashboardPage() {
             onClick={() => setFilterGoalie(p.id)}
             className="text-[11px] uppercase tracking-[0.12em] font-semibold pb-1 border-b-2 transition-opacity"
             style={{
-              opacity: filterGoalie === p.id ? 1 : 0.25,
+              opacity: filterGoalie === p.id ? 1 : 0.45,
               borderColor: filterGoalie === p.id ? ACCENT : 'transparent',
               color: INK,
             }}
@@ -203,7 +204,7 @@ export default function DashboardPage() {
 
       {empty && (
         <div className="card p-10 flex flex-col items-center gap-2 text-center">
-          <span className="text-4xl opacity-80" aria-hidden="true">🏒</span>
+          <span className="text-mut/70" aria-hidden="true"><IconRink size={36} /></span>
           <span className="text-sm font-semibold text-ink">No games recorded yet</span>
           <span className="text-xs text-mut">Add games on the Game tab to see the dashboard</span>
         </div>
@@ -222,7 +223,7 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-3 min-w-0">
                       {(p as any).photo
                         ? <img src={(p as any).photo} alt="" className="w-11 h-11 rounded-full object-cover bg-panel2 shrink-0 ring-1 ring-line/20" />
-                        : <span className="w-11 h-11 rounded-full bg-panel2 border border-line shrink-0" />}
+                        : <span className="w-11 h-11 rounded-full bg-panel2 border border-line/40 flex items-center justify-center text-xs font-bold text-mut shrink-0" aria-hidden="true">{p.name.trim().slice(0, 2).toUpperCase()}</span>}
                       <div className="min-w-0">
                         <div className="font-bold text-sm truncate">{p.name}</div>
                         {p.w + p.l + p.t > 0 ? (
@@ -260,7 +261,7 @@ export default function DashboardPage() {
                       ['Index', (p as any).idx !== null && (p as any).idx !== undefined ? (p as any).idx.toFixed(2) : '—', true],
                     ].map(([l, v, exp]) => (
                       <div key={l as string} title={exp ? EXP_TITLE : undefined}>
-                        <div className="text-base font-bold tabular-nums">{v}</div>
+                        <div className="text-base font-bold tabular-nums" style={{ color: exp ? ACCENT : undefined }}>{v}</div>
                         <div className={MICRO + ' mt-0.5'}>{l}{exp ? <span className={EXP + ' ml-1'}>exp</span> : null}</div>
                       </div>
                     ))}
@@ -284,7 +285,7 @@ export default function DashboardPage() {
           {/* Zone heat table */}
           <div className="card p-4">
             <div className="flex items-baseline gap-3 mb-3">
-              <h3 className={MICRO}>Shots by zone</h3>
+              <h3 className={HEAD}>Shots by zone</h3>
               <span className="text-[11px] text-mut">danger zones 1–7 · SV% on heat · ring marks worst zone</span>
             </div>
             <div className="overflow-x-auto"><table className="w-full text-sm focus-cascade">
@@ -340,7 +341,7 @@ export default function DashboardPage() {
           {/* GA breakdown */}
           {breakdowns.length > 0 && (
             <div className="card p-4">
-              <h3 className={MICRO + ' mb-3'}>Goals-against breakdown</h3>
+              <h3 className={HEAD + ' mb-3'}>Goals-against breakdown</h3>
               <div className="divide-y divide-line/60">
                 {breakdowns.map(bd => (
                   <div key={bd.id} className="py-2.5 flex flex-wrap items-baseline gap-x-6 gap-y-1">
@@ -366,7 +367,7 @@ export default function DashboardPage() {
           {/* Goals by period — просто количество голов за период */}
           <div className="card p-4">
             <div className="flex items-baseline gap-3 mb-3">
-              <h3 className={MICRO}>Goals by period · season</h3>
+              <h3 className={HEAD}>Goals by period · season</h3>
               <span className="text-[11px] text-mut">GA per period · under = saves/shots · green = none, warmer = more</span>
             </div>
             <div className="divide-y divide-line/60">
@@ -391,8 +392,8 @@ export default function DashboardPage() {
                             >
                               {p.g}
                             </div>
-                            <div className="text-[9px] font-bold text-mut mt-0.5">{per}</div>
-                            <div className="text-[8px] tabular-nums text-mut">{p.s - p.g}/{p.s}</div>
+                            <div className="text-[10px] font-bold text-mut mt-1">{per}</div>
+                            <div className="text-[10px] tabular-nums text-mut/80">{p.s - p.g}/{p.s}</div>
                           </div>
                         );
                       })}
@@ -411,7 +412,7 @@ export default function DashboardPage() {
 
           {/* Recent form — полоса игровых квадратов */}
           <div className="card p-4">
-            <h3 className={MICRO + ' mb-3'}>Recent form · last 5 games</h3>
+            <h3 className={HEAD + ' mb-3'}>Recent form · last 5 games</h3>
             <div className="divide-y divide-line/60">
               {recentForm.map(row => (
                 <div key={row.id} className="py-2.5 flex items-center gap-4">
@@ -420,8 +421,8 @@ export default function DashboardPage() {
                     {row.games.map((g, i) => (
                       <span
                         key={i}
-                        className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[10px] font-black text-white tabular-nums"
-                        style={{ background: g.sv === null ? '#8596b0' : svColor(g.sv) }}
+                        className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[10px] font-black tabular-nums"
+                        style={{ background: g.sv === null ? '#8596b0' : svColor(g.sv), color: inkOn(g.sv === null ? '#8596b0' : svColor(g.sv)) }}
                         title={`${fmtDate(g.date)}${g.opponent ? ' vs ' + g.opponent : ''}: ${g.shots - g.goals}/${g.shots} — SV ${g.sv?.toFixed(1) ?? '—'}%`}
                       >
                         {g.sv === null ? '—' : g.sv.toFixed(0)}
