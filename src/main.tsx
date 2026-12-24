@@ -7,6 +7,7 @@ import { isUnlocked, getSessionPassword } from './utils/auth';
 import * as yndx from './utils/yndx';
 import { decryptJSON } from './utils/crypto';
 import { useStore } from './store';
+import '@fontsource-variable/inter';
 import './index.css';
 
 function Root() {

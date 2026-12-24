@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useStore } from '../store';
 import { aggEvents, totals, selTotals, gaa, fmtDate, goalieOfRecord } from '../utils/stats';
 import { ACCENT, INK, svColor, MICRO, HEAD } from '../utils/colors';
+import { IconPrinter } from '../components/Icons';
 
 interface SeasonAgg {
   seasonId: string;
@@ -162,7 +163,7 @@ export default function SeasonsPage() {
           </button>
         ))}
         <button onClick={exportCsv} className="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Export CSV</button>
-        <button onClick={printReport} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:bg-panel2/40 transition">🖨 Report / PDF</button>
+        <button onClick={printReport} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:bg-panel2/40 transition inline-flex items-center gap-1.5"><IconPrinter size={14} />Report / PDF</button>
       </div>
 
       {!withData.length && (

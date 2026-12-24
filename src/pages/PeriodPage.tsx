@@ -6,6 +6,7 @@ import { aggEvents, totals, selTotals, pct, gaa, fmtDate, zoneName, zoneNameShor
 import { qualityStats } from '../utils/quality';
 import { useNavigate } from 'react-router-dom';
 import { ACCENT, INK, svColor, inkOn, MICRO, HEAD, EXP, EXP_TITLE } from '../utils/colors';
+import { IconRink, IconChart, IconPrinter } from '../components/Icons';
 import SeasonReport from '../components/SeasonReport';
 
 // Aggregate events across multiple games
@@ -47,39 +48,54 @@ const badgeStyle = (gf: number, ga: number): [string, string] =>
   gf > ga ? ['W', '#34d399'] : gf < ga ? ['L', '#f87171'] : ['T', '#8596b0'];
 
 // Пустое состояние: иконка + заголовок + подсказка
-const EmptyHint = ({ icon = '🏒', title, sub }: { icon?: string; title: string; sub?: string }) => (
+const EmptyHint = ({ icon = <IconRink size={32} />, title, sub }: { icon?: React.ReactNode; title: string; sub?: string }) => (
   <div className="py-8 flex flex-col items-center gap-1.5 text-center">
-    <span className="text-3xl opacity-80" aria-hidden="true">{icon}</span>
+    <span className="text-mut/70" aria-hidden="true">{icon}</span>
     <span className="text-sm font-semibold text-ink">{title}</span>
     {sub && <span className="text-xs text-mut">{sub}</span>}
   </div>
 );
 
 // ── SVG sparkline по всем выбранным играм (1 точка — просто круг) ──
+// Шкала фиксированная 70–100%, чтобы графики вратарей были сравнимы между собой:
+// сетка на 80/90%, пунктир — средний SV%, подписи дат первой и последней игры.
 function SeasonSpark({ pts }: { pts: { date: string; sv: number; shots: number; goals: number; opp: string }[] }) {
-  const W = 640, H = 56, PAD = 8;
-  if (!pts.length) return <div className="h-14" />;
-  const lo = Math.min(...pts.map(p => p.sv), 80) - 1.5;
-  const hi = Math.max(...pts.map(p => p.sv), 95) + 1.5;
-  const x = (i: number) => PAD + i * (W - 2 * PAD) / Math.max(1, pts.length - 1);
-  const y = (v: number) => H - PAD - (v - lo) / (hi - lo) * (H - 2 * PAD);
+  const W = 640, H = 56, PADX = 6, PADY = 6;
+  const LO = 70, HI = 100;
+  if (!pts.length) return <div style={{ height: H }} />;
+  const x = (i: number) => PADX + i * (W - 2 * PADX) / Math.max(1, pts.length - 1);
+  const y = (v: number) => PADY + (HI - Math.max(LO, Math.min(HI, v))) / (HI - LO) * (H - 2 * PADY);
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.sv).toFixed(1)}`).join(' ');
   const avg = pts.reduce((a, p) => a + p.sv, 0) / pts.length;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-14" preserveAspectRatio="none" aria-hidden="true">
-      {pts.length > 1 && (
-        <>
-          <path d={`${d} L${x(pts.length - 1).toFixed(1)},${H - PAD} L${x(0).toFixed(1)},${H - PAD} Z`} fill={INK} opacity="0.05" />
-          <line x1={PAD} x2={W - PAD} y1={y(avg)} y2={y(avg)} stroke={INK} strokeWidth="0.6" strokeDasharray="3 3" opacity="0.3" />
-          <path d={d} fill="none" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
-        </>
-      )}
-      {pts.map((p, i) => (
-        <circle key={i} cx={x(i)} cy={y(p.sv)} r={pts.length === 1 ? 4 : 3} fill={svColor(p.sv)} stroke="#fff" strokeWidth="1">
-          <title>{`${fmtDate(p.date)}${p.opp ? ' vs ' + p.opp : ''}: ${p.shots - p.goals}/${p.shots} — SV ${p.sv.toFixed(1)}%`}</title>
-        </circle>
-      ))}
-    </svg>
+    <div className="flex items-stretch gap-2">
+      <div className="flex flex-col justify-between text-[9px] leading-none tabular-nums text-mut/80 select-none" style={{ height: H }} aria-hidden="true">
+        <span>100</span><span>90</span><span>80</span><span>70</span>
+      </div>
+      <div className="flex-1 min-w-0">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full block" style={{ height: H }} preserveAspectRatio="none" aria-hidden="true">
+          {[90, 80].map(g => (
+            <line key={g} x1={PADX} x2={W - PADX} y1={y(g)} y2={y(g)} stroke={INK} strokeWidth="0.6" opacity="0.10" />
+          ))}
+          {pts.length > 1 && (
+            <>
+              <path d={`${d} L${x(pts.length - 1).toFixed(1)},${H - PADY} L${x(0).toFixed(1)},${H - PADY} Z`} fill={INK} opacity="0.05" />
+              <line x1={PADX} x2={W - PADX} y1={y(avg)} y2={y(avg)} stroke={INK} strokeWidth="0.6" strokeDasharray="3 3" opacity="0.35" />
+              <path d={d} fill="none" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+            </>
+          )}
+          {pts.map((p, i) => (
+            <circle key={i} cx={x(i)} cy={y(p.sv)} r={pts.length === 1 ? 4 : 3} fill={svColor(p.sv)} stroke="#fff" strokeWidth="1">
+              <title>{`${fmtDate(p.date)}${p.opp ? ' vs ' + p.opp : ''}: ${p.shots - p.goals}/${p.shots} — SV ${p.sv.toFixed(1)}%`}</title>
+            </circle>
+          ))}
+        </svg>
+        <div className="flex justify-between text-[10px] leading-none tabular-nums text-mut/80 mt-1">
+          <span>{fmtDate(pts[0].date).slice(0, 5)}</span>
+          {pts.length > 1 && <span>{fmtDate(pts[pts.length - 1].date).slice(0, 5)}</span>}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -332,7 +348,7 @@ export default function PeriodPage() {
           <button onClick={selectAll} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:bg-panel2/40">All</button>
           <button onClick={selectNone} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:bg-panel2/40">None</button>
           <button onClick={exportCsv} className="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Export CSV</button>
-          <button onClick={printReport} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:bg-panel2/40 transition">🖨 Report / PDF</button>
+          <button onClick={printReport} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:bg-panel2/40 transition inline-flex items-center gap-1.5"><IconPrinter size={14} />Report / PDF</button>
         </div>
         <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-1">
           {rangeGames.map(g => (
@@ -466,7 +482,7 @@ export default function PeriodPage() {
         <div className="card p-4">
           <div className="flex items-baseline gap-3 mb-3">
             <h3 className={HEAD}>SV% by game · all {selectedGames.length} selected</h3>
-            <span className="text-[11px] text-mut">dot color = save quality · dashed line = average</span>
+            <span className="text-[11px] text-mut">y-axis 70–100% · dot color = save quality · dashed = average</span>
           </div>
           <div className="divide-y divide-line/60">
             {sparkRows.map((row, ri) => (
@@ -560,7 +576,7 @@ export default function PeriodPage() {
                   </tr>
                 );
               })}
-              {!selectedGames.length && <tr><td colSpan={9} className="py-4"><EmptyHint icon="🎯" title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
+              {!selectedGames.length && <tr><td colSpan={9} className="py-4"><EmptyHint icon={<IconChart size={30} />} title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
             </tbody>
           </table>
         </div>
@@ -599,7 +615,7 @@ export default function PeriodPage() {
                   </tr>
                 );
               })}
-              {!selectedGames.length && <tr><td colSpan={8} className="py-4"><EmptyHint icon="🎯" title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
+              {!selectedGames.length && <tr><td colSpan={8} className="py-4"><EmptyHint icon={<IconChart size={30} />} title="No games selected" sub="Check games in the list above — or use All / None" /></td></tr>}
             </tbody>
           </table>
         </div>

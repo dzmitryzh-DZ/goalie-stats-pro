@@ -104,6 +104,23 @@ export const IconSwap = (p: P) => (
   </S>
 );
 
+// Фото
+export const IconCamera = (p: P) => (
+  <S {...p}>
+    <path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4v-10Z" />
+    <circle cx="12" cy="13" r="3" />
+  </S>
+);
+
+// Печать
+export const IconPrinter = (p: P) => (
+  <S {...p}>
+    <path d="M7 9V4h10v5" />
+    <path d="M7 17H4V9h16v8h-3" />
+    <rect x="7" y="14" width="10" height="6" rx="1" />
+  </S>
+);
+
 // Только просмотр
 export const IconEye = (p: P) => (
   <S {...p}>

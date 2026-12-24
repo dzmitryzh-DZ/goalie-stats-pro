@@ -6,7 +6,7 @@ import { aggEvents, totals, selTotals, pct, zoneName, zoneNameShort, normalizeTi
 import { qualityStats } from '../utils/quality';
 import { isAdmin } from '../utils/auth';
 import { ACCENT, INK, svColor, MICRO, HEAD, EXP, EXP_TITLE } from '../utils/colors';
-import { IconPencil, IconCheck, IconEye, IconRink } from '../components/Icons';
+import { IconPencil, IconCheck, IconEye, IconRink, IconCamera } from '../components/Icons';
 
 const CHIP = 'px-3 py-1 rounded-full text-xs font-bold border transition';
 
@@ -214,7 +214,7 @@ export default function GamePage() {
             {goalies.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           {admin && <div className="flex gap-1">
-            <button onClick={() => photoRef.current?.click()} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Upload photo">📷</button>
+            <button onClick={() => photoRef.current?.click()} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Upload photo"><IconCamera size={13} /></button>
             {goalies.find(p => p.id === game.goalieId)?.photo && <button onClick={() => setGoaliePhoto(game.goalieId, null)} className="px-1.5 py-1 rounded border border-goal/30 text-xs text-goal hover:bg-goal/10 transition" title="Remove photo">✕</button>}
             <button onClick={() => { const n = prompt('Goalie name:'); if (n?.trim()) addGoalie(n.trim()); }} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Add">+</button>
             <button onClick={() => { const n = prompt('New name:', goalies.find(p => p.id === game.goalieId)?.name); if (n?.trim()) renameGoalie(game.goalieId, n.trim()); }} className="px-1.5 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition" title="Rename"><IconPencil size={13} /></button>
@@ -257,7 +257,7 @@ export default function GamePage() {
 
           {admin && <div className="flex items-center gap-2 ml-auto">
             <input type="text" placeholder="mm:ss" value={timeInp} onChange={e => setTimeInp(e.target.value)} className="bg-panel2/70 border border-line/20 rounded-lg px-2 py-1 text-xs w-16 text-ink focus:outline-none focus:border-acc" />
-            <button onClick={toggleLocked} className={`px-2.5 py-1 rounded border text-xs font-semibold transition ${locked ? 'bg-goal/10 border-goal/40 text-goal hover:bg-goal/20' : 'bg-ok/10 border-ok/40 text-ok hover:bg-ok/20'}`} title={locked ? 'Unlock zone editing to record shots' : 'Lock zone editing to prevent accidental clicks'}>{locked ? '🔒 Locked' : '🔓 Live'}</button>
+            <button onClick={toggleLocked} className={`px-2.5 py-1 rounded border text-xs font-semibold transition ${locked ? 'bg-goal/10 border-goal/40 text-goal hover:bg-goal/20' : 'bg-ok/10 border-ok/40 text-ok hover:bg-ok/20'}`} title={locked ? 'Unlock zone editing to record shots' : 'Lock zone editing to prevent accidental clicks'}><span className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />{locked ? 'Locked' : 'Live'}</span></button>
             <button onClick={() => undoLastEvent(game.id)} disabled={!game.events.length} className="px-2 py-1 rounded border border-line/20 text-xs text-mut hover:text-ink hover:bg-white/5 transition disabled:opacity-40" title="Undo (last event)">↩</button>
           </div>}
         </div>

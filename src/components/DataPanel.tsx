@@ -217,13 +217,13 @@ export default function DataPanel() {
       <div className="flex flex-wrap gap-2 items-center">
         <span className={MICRO + ' mr-1'}>Файл</span>
         <button onClick={handleExport} className="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold transition">
-          ⬇ Скачать бэкап
+          Скачать бэкап
         </button>
         <button onClick={() => handleImportClick('replace')} className={BTN}>
-          📂 Импорт (заменить)
+          Импорт (заменить)
         </button>
         <button onClick={() => handleImportClick('merge')} className={BTN} title="Добавить игры из файла, вратари объединяются по имени">
-          🔀 Импорт (объединить)
+          Импорт (объединить)
         </button>
         <span className="text-[11px] text-mut ml-auto">можно просто перетащить .json на страницу</span>
         <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={handleFileChange} />
@@ -232,7 +232,7 @@ export default function DataPanel() {
       {/* ── Яндекс.Диск ── */}
       <div className="pt-3 border-t border-line/10 space-y-2">
         <div className="flex flex-wrap gap-2 items-center">
-          <span className={MICRO + ' mr-1'}>☁ Яндекс.Диск</span>
+          <span className={MICRO + ' mr-1'}>Яндекс.Диск</span>
           {token && login && <span className="text-xs text-ok font-semibold">✓ {login}</span>}
           {token && !login && <span className="text-xs text-mut">Проверка токена…</span>}
           {!token && (
@@ -259,10 +259,10 @@ export default function DataPanel() {
                 ⬆ На диск
               </button>
               <button onClick={() => handleDownload(false)} disabled={busy} className={BTN}>
-                ⬇ С диска (заменить)
+                С диска (заменить)
               </button>
               <button onClick={() => handleDownload(true)} disabled={busy} className={BTN} title="Добавить игры с диска к локальным, вратари объединяются по имени">
-                🔀 Объединить
+                Объединить
               </button>
               <label className="flex items-center gap-1.5 text-xs font-semibold text-mut cursor-pointer select-none" title="Через 10 секунд после каждого изменения данные пишутся на Яндекс.Диск">
                 <input
